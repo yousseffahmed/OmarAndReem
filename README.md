@@ -17,10 +17,11 @@ All wedding information lives in [src/config/wedding.ts](src/config/wedding.ts).
 
 ## Live setup
 
-1. Create a dedicated Firebase project for Omar & Reem. Enable Firestore and Cloud Storage and deploy this repository’s Firestore and Storage rules to the dedicated project. The rules block direct client access to RSVP records. The Node.js API validates replies and writes them through the Admin SDK to `rsvps/{requestId}`.
-2. Configure the server-only variables from [.env.example](.env.example) in `.env.local` for development or in Vercel for the appropriate deployment environment. Use a service account from the dedicated project with access to write Firestore documents and read the configured media objects.
-3. Upload `addash-kan-fi-nass-piano-solo.mp3` to `invitation/music/` in the dedicated bucket. Verify its content type and download token using the [Firebase music setup](docs/physical-envelope-and-music.md#production-upload).
-4. Set `previewMode` to `false` after the dedicated Firebase project is configured and you are ready to accept responses. Import the GitHub repository in Vercel with the Next.js preset and use its HTTPS URL.
+The invitation uses the dedicated Firebase project for Firestore and Cloud Storage. The existing soundtrack is described in the [production audio notes](docs/physical-envelope-and-music.md#production-audio).
+
+Live RSVP uses the server-only variables in [.env.example](.env.example). With `RSVP_LIVE=1`, the Node.js route validates and rate-limits submissions, records them in the private `rsvps/{requestId}` collection and appends a row to the configured worksheet. The Firebase service account needs Writer access to that sheet. Keep the spreadsheet restricted to the couple and the service account. Use `RSVP_LIVE` only after verifying that the server can append to the private worksheet.
+
+The sheet stores submission ID, Cairo date, Cairo time, guest name, attendance, optional message and language. The Number of Guests column stays blank. The API acknowledges success once Firestore and Sheets both record it. A failed sheet write leaves the Firestore record marked `failed` and the guest can retry the same submission. To recover an abandoned reply, read the pending or failed record via the Firebase Admin SDK and resubmit its original ID, name, attendance, message and language to `/api/rsvp`. The append and its idempotency marker are atomic, so replaying a request cannot append a duplicate row.
 
 ## Verification
 
@@ -33,7 +34,7 @@ npm start
 
 Test installation and offline viewing from the production build. On iPhone, open the HTTPS URL in Safari and use Share → Add to Home Screen. The service worker caches the stationery and app shell after an online visit. Sending an RSVP, opening external links and streaming music require a connection.
 
-For a local Firebase integration test, use a `demo-` project ID and the emulator suite. The included `firebase.json` starts Firestore on port 8080 and Storage on port 9199. Set `FIREBASE_PROJECT_ID`, `FIRESTORE_EMULATOR_HOST`, `FIREBASE_STORAGE_BUCKET` and `FIREBASE_STORAGE_EMULATOR_HOST` to match the emulator. Temporarily turn off preview mode in an isolated test copy to exercise Firestore writes.
+For a local Firebase integration test, use a `demo-` project ID and the emulator suite. The included `firebase.json` starts Firestore on port 8080 and Storage on port 9199. Set `FIREBASE_PROJECT_ID`, `FIRESTORE_EMULATOR_HOST`, `FIREBASE_STORAGE_BUCKET` and `FIREBASE_STORAGE_EMULATOR_HOST` to match the emulator.
 
 - [Reference observations and capture details](docs/reference-analysis.md)
 - [Asset provenance and ImageGen prompts](docs/asset-inventory.md)

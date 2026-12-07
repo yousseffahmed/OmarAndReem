@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { wedding } from "@/config/wedding";
 import { useLanguage } from "@/i18n/language-provider";
@@ -15,16 +16,26 @@ export function Venue() {
       <div className="section-content">
         <h2 data-enter="heading" id="venue-heading">{t.venueHeading}</h2>
         <Rule small />
-        <div data-enter="arch" data-step="1" className="venue-arch">
-          <div className="venue-mark" aria-hidden="true">
-            <MapPin size={116} strokeWidth={0.7} />
-            <Flowers kind="breath-arc" className="venue-pin-sprigs" />
-          </div>
+        <div data-enter="copy" data-step="1" className="venue-details">
           <h3>{wedding.venueName[language] || t.venuePending}</h3>
           <p>{wedding.country[language]}</p>
           {wedding.mapsUrl && <a data-enter="copy" data-step="3" href={wedding.mapsUrl} target="_blank" rel="noreferrer" className="stationery-link stationery-link--filled">
             <MapPin size={17} aria-hidden="true" /> {t.map}
           </a>}
+        </div>
+        <div className="venue-art">
+          <Image
+            src="/assets/venue/maqam-watercolor.webp"
+            alt={t.venueArt}
+            width={1320}
+            height={550}
+            data-enter="watercolor"
+            data-step="2"
+            unoptimized
+          />
+          <div data-enter="watercolor" data-step="3">
+            <Flowers kind="breath-arc" className="venue-art-flowers" />
+          </div>
         </div>
         <Rule small />
         <p data-enter="copy" data-step="3" className="section-italic">{t.venueWelcome}</p>

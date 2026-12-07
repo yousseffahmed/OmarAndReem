@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import type { CSSProperties } from "react";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource/great-vibes/latin-400.css";
 import "./globals.css";
 import "./invitation-motion.css";
 import "./physical-envelope.css";
-import { weddingNames, wedding } from "@/config/wedding";
+import { invitationBackground, weddingNames, wedding } from "@/config/wedding";
 import { direction } from "@/i18n/language";
 import { LanguageProvider } from "@/i18n/language-provider";
 import { messages } from "@/i18n/messages";
@@ -29,19 +30,19 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: "/manifest.webmanifest",
     icons: { icon: "/icons/invitation.svg", apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: names, statusBarStyle: "default" },
-    robots: wedding.previewMode ? { index: false, follow: false } : undefined,
+    robots: { index: false, follow: false },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#eae5d8",
+  themeColor: invitationBackground,
   viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const language = await getRequestLanguage();
   return (
-    <html lang={language} dir={direction(language)}>
+    <html lang={language} dir={direction(language)} style={{ "--invitation-background": invitationBackground } as CSSProperties}>
       <body>
         <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
         <PwaRegistration />

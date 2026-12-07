@@ -18,8 +18,7 @@
 }
 
 :root {
-  --ivory: #f7f3e8;
-  --linen: #eae5d8;
+  --invitation-paper-texture: url("/assets/backgrounds/anthurium-linen.webp");
   --ink: #333d30;
   --green: #304c3a;
   --sage: #788874;
@@ -30,9 +29,17 @@
   --paper-art: url("/assets/envelope/anthurium-embossed-paper.webp");
 }
 
-html { min-width: 18rem; }
+html { min-width: 18rem; background: var(--invitation-background); }
 html:has(.invitation-frame[data-phase="closed"], .invitation-frame[data-phase="opening"]) { overflow: hidden; }
-body { margin: 0; background: var(--linen); color: var(--ink); font: 500 1.25rem/1.52 var(--serif); }
+body { margin: 0; isolation: isolate; color: var(--ink); font: 500 1.25rem/1.52 var(--serif); }
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--invitation-background) var(--invitation-paper-texture) center / cover;
+}
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid #526b52; outline-offset: 5px; }
@@ -77,8 +84,6 @@ button { cursor: pointer; }
 .cover-backdrop {
   position: absolute;
   inset: 0;
-  background: #eee3cb url("/assets/backgrounds/anthurium-linen.webp") center / cover;
-  box-shadow: 0 0 46px #6a60471f;
 }
 .cover-message {
   position: absolute;
@@ -211,10 +216,6 @@ button { cursor: pointer; }
   container-type: inline-size;
   width: min(100%, var(--column));
   margin-inline: auto;
-  background-color: var(--ivory);
-  background-image: linear-gradient(#f8f5eaed, #f8f5eaed), var(--paper-art);
-  background-size: auto, 39rem auto;
-  box-shadow: 0 0 70px #766b4828;
   text-align: center;
   overflow: hidden;
 }
@@ -295,39 +296,26 @@ button { cursor: pointer; }
 .stationery-link--filled:hover { background: #405738; }
 .stationery-link:disabled { opacity: .65; cursor: wait; }
 
-.venue-section { --section-size: 43rem; padding-top: 7rem; }
+.venue-section { padding-block: 4.6rem 3.35rem; }
 .venue-flowers { width: 40%; aspect-ratio: .9; right: -12%; top: -.9rem; rotate: -14deg; }
-.venue-arch {
-  width: min(100%, 19rem);
-  margin: .9rem auto 0;
-  padding: 2rem .8rem 1.6rem;
-  border: 1px solid #c6c3ae;
-  border-radius: 50% 50% .2rem .2rem / 41% 41% .2rem .2rem;
-  background: #fcfaf57a;
-  box-shadow: inset 0 0 0 5px #d7d6c130, 0 3px 9px #53462413;
+.venue-details { margin: 1.05rem auto 0; }
+.venue-details p { font-size: 1.1rem; letter-spacing: .04em; }
+.venue-details .stationery-link { margin-top: 1rem; }
+.venue-section .section-italic { margin-top: .6rem; }
+.venue-art {
+  position: relative;
+  width: min(31rem, 100cqw);
+  margin: .95rem 0 .45rem;
+  margin-inline-start: calc((100% - min(31rem, 100cqw)) / 2);
 }
-.venue-mark { position: relative; width: 9.3rem; height: 8.6rem; margin: 0 auto .65rem; display: grid; place-items: center; color: #74876b; }
-.venue-mark > svg { fill: #aeb9a348; }
-.venue-pin-sprigs { width: 107%; left: -7%; bottom: -.1rem; rotate: -37deg; }
-.venue-arch p { font-size: 1.1rem; letter-spacing: .04em; }
-.venue-arch .stationery-link { margin-top: 1rem; }
-.venue-section .section-italic { margin-top: .75rem; }
-
-.dress-section { --section-size: 42rem; }
-.dress-flowers { width: 48%; left: -17%; top: -.9rem; rotate: 113deg; opacity: .91; }
-.palette-label { font-size: 1.13rem; }
-.swatches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .72rem; width: min(100%, 21rem); margin: 1.35rem auto; }
-.swatch {
-  width: calc((100% - 1.44rem) / 3);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 3px solid #faf7ec;
-  box-shadow: 0 0 0 1px #b5ad936b, 0 4px 8px #57473625, inset 0 0 5px #51493029;
-  background:
-    linear-gradient(23deg, #fff0 12%, #fff6 29%, #322b2224 48%, #fff8 62%, #fff0 78%),
-    var(--swatch);
+.venue-art img { display: block; width: 100%; height: auto; }
+.venue-art-flowers {
+  width: 38%;
+  left: -4%;
+  bottom: 0;
+  rotate: 20deg;
+  opacity: .9;
 }
-.swatch:nth-child(2n) { rotate: 19deg; }
 
 .notes-section { --section-size: 44rem; padding-block: 5rem; }
 .notes-sprigs { width: 52%; left: -18%; top: -.85rem; rotate: 121deg; opacity: .66; }
@@ -337,6 +325,9 @@ button { cursor: pointer; }
 .guest-notes p { font-size: clamp(1.2rem, 5.2cqw, 1.43rem); line-height: 1.45; }
 
 .rsvp-section { --section-size: 54rem; padding-bottom: max(9rem, calc(env(safe-area-inset-bottom) + 6rem)); }
+.rsvp-section :is(h2, .reading-copy, .rsvp-field) {
+  text-shadow: 0 1px .12em #fff8e7, 0 0 .48em #fff3dc;
+}
 .rsvp-form { margin: 1.55rem auto 0; width: min(100%, 20rem); text-align: start; font-size: 1.13rem; }
 .rsvp-form label { font-weight: 650; }
 .rsvp-field { display: block; margin-bottom: .28rem; }
@@ -433,7 +424,7 @@ html[lang="ar"] .reading-copy { font-size: clamp(1.13rem, 5.1cqw, 1.4rem); line-
 html[lang="ar"] .envelope-date,
 html[lang="ar"] .intro-date,
 html[lang="ar"] .date-year,
-html[lang="ar"] .venue-arch p { letter-spacing: normal; }
+html[lang="ar"] .venue-details p { letter-spacing: normal; }
 html[lang="ar"] .envelope-date { direction: ltr; }
 html[lang="ar"] .date-lockup { line-height: 1.13; }
 html[lang="ar"] .date-number { font-size: clamp(4.9rem, 23cqw, 6.8rem); line-height: 1; }

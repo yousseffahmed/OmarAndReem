@@ -203,7 +203,7 @@ html:has(.invitation-frame[data-language-transition]) {
 }
 @keyframes door-medallion-out { to { opacity: 0; scale: .94; } }
 
-.language-doors[data-reduced="true"] { background: #f3ecdb; }
+.language-doors[data-reduced="true"] { background: var(--invitation-background) var(--invitation-paper-texture) center / cover; }
 .language-doors[data-reduced="true"] > * { display: none; }
 .language-doors[data-reduced="true"][data-stage="closing"] { animation: paper-fade-in var(--door-fade) ease both; }
 .language-doors[data-reduced="true"][data-stage="opening"] { animation: paper-fade-out var(--door-fade) ease both; }
@@ -225,14 +225,6 @@ html[data-tab-hidden] .wax-seal::after,
   --chapter-ease: cubic-bezier(.22,.61,.36,1);
 }
 
-.paper-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 48% 44%, #fffaf178, #fffaf100 73%);
-  pointer-events: none;
-}
-
 .paper-section + .paper-section::after {
   content: "";
   position: absolute;
@@ -248,7 +240,6 @@ html[data-tab-hidden] .wax-seal::after,
 .intro { --section-size: 46rem; }
 .date-section { --section-size: 46rem; }
 .venue-section { --section-size: 39rem; }
-.dress-section { --section-size: 38rem; }
 .notes-section { --section-size: 39rem; }
 
 .paper-section [data-step="1"] { --entry-delay: var(--chapter-stagger); }
@@ -257,14 +248,13 @@ html[data-tab-hidden] .wax-seal::after,
 .paper-section [data-step="4"] { --entry-delay: calc(4 * var(--chapter-stagger)); }
 
 .intro-flowers, .venue-flowers, .rsvp-flowers-right { --flower-in: 21px; }
-.date-flowers, .dress-flowers, .notes-sprigs, .intro-sprigs, .rsvp-flowers-left { --flower-in: -21px; }
+.date-flowers, .notes-sprigs, .intro-sprigs, .rsvp-flowers-left { --flower-in: -21px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .paper-section[data-entry="waiting"] > .flower-decoration { opacity: .24; }
   .paper-section[data-entry="waiting"] [data-enter] { opacity: 0; }
   .paper-section[data-entry="waiting"] [data-enter="form"] { opacity: .45; }
 
-  .paper-section[data-entry="entered"]::before { animation: paper-lift 520ms ease-out backwards; }
   .paper-section[data-entry="entered"] > .flower-decoration {
     animation: floral-arrive var(--chapter-duration) var(--chapter-ease) 45ms backwards;
   }
@@ -277,8 +267,8 @@ html[data-tab-hidden] .wax-seal::after,
   .paper-section[data-entry="entered"] [data-enter="heading"] { --entry-delay: calc(.8 * var(--chapter-stagger)); }
   .paper-section[data-entry="entered"] [data-enter="names"] { --entry-delay: var(--chapter-stagger); }
   .paper-section[data-entry="entered"] [data-enter="date"] { animation-name: date-arrive; }
-  .paper-section[data-entry="entered"] [data-enter="arch"] { animation-name: arch-arrive; }
-  .paper-section[data-entry="entered"] :is([data-enter="tile"], [data-enter="swatch"]) {
+  .paper-section[data-entry="entered"] [data-enter="watercolor"] { animation-name: watercolor-arrive; }
+  .paper-section[data-entry="entered"] [data-enter="tile"] {
     animation-name: detail-arrive;
     animation-duration: calc(var(--chapter-duration) - 110ms);
   }
@@ -295,7 +285,6 @@ html[data-tab-hidden] .wax-seal::after,
   }
 }
 
-@keyframes paper-lift { from { opacity: .16; } to { opacity: 1; } }
 @keyframes floral-arrive { from { opacity: .24; transform: translate3d(var(--flower-in, 0), -9px, 0); } }
 @keyframes text-arrive { from { opacity: 0; transform: translateY(17px); } }
 @keyframes ink-reveal {
@@ -303,7 +292,7 @@ html[data-tab-hidden] .wax-seal::after,
   to { opacity: 1; transform: translateY(0); clip-path: inset(-16% -12% -20%); }
 }
 @keyframes date-arrive { from { opacity: .12; transform: translateY(23px) scale(.98); } }
-@keyframes arch-arrive { from { opacity: 0; transform: translateY(19px) scale(.975); } }
+@keyframes watercolor-arrive { from { opacity: 0; transform: translateY(12px); } }
 @keyframes detail-arrive { from { opacity: 0; transform: translateY(13px) scale(.96); } }
 @keyframes form-arrive { from { opacity: .45; transform: translateY(10px); } }
 @keyframes closing-arrive { from { opacity: .32; transform: translateY(12px); } }
@@ -343,8 +332,6 @@ html[data-tab-hidden] .wax-seal::after,
 .date-edge-sprig { width: 31%; right: -14%; bottom: .4rem; rotate: 147deg; opacity: .64; --flower-in: 14px; }
 .venue-flowers { width: 43%; right: -14%; }
 .venue-edge-sprig { width: 26%; left: -10%; bottom: 2rem; rotate: -25deg; opacity: .56; --flower-in: -13px; }
-.dress-flowers { width: 50%; left: -19%; }
-.dress-edge-sprig { width: 29%; right: -13%; bottom: 1.4rem; rotate: 20deg; opacity: .62; --flower-in: 12px; }
 .notes-edge-flowers { width: 34%; right: -18%; bottom: .5rem; rotate: -11deg; opacity: .82; --flower-in: 17px; }
 .rsvp-flowers-left { width: 59%; left: -19%; }
 .rsvp-flowers-right { width: 49%; right: -17%; }

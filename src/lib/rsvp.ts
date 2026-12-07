@@ -1,3 +1,5 @@
+import type { Language } from "@/i18n/language";
+
 export const rsvpLimits = { name: 100, message: 800 };
 
 export type RsvpReply = {
@@ -5,11 +7,12 @@ export type RsvpReply = {
   name: string;
   attending: boolean;
   message: string;
+  language: Language;
 };
 
-export function parseRsvp(value: unknown): RsvpReply | null {
+export function parseRsvp(value: unknown, fallbackLanguage: Language): RsvpReply | null {
   if (!value || typeof value !== "object") return null;
-  const { requestId, name, attending, message } = value as Record<string, unknown>;
+  const { requestId, name, attending, message, language = fallbackLanguage } = value as Record<string, unknown>;
 
   if (
     typeof requestId !== "string" ||
@@ -19,8 +22,9 @@ export function parseRsvp(value: unknown): RsvpReply | null {
     name.length > rsvpLimits.name ||
     typeof attending !== "boolean" ||
     typeof message !== "string" ||
-    message.length > rsvpLimits.message
+    message.length > rsvpLimits.message ||
+    (language !== "en" && language !== "ar")
   ) return null;
 
-  return { requestId, name: name.trim(), attending, message: message.trim() };
+  return { requestId: requestId.toLowerCase(), name: name.trim(), attending, message: message.trim(), language };
 }

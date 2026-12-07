@@ -1,6 +1,8 @@
 import type { Language } from "@/i18n/language";
 
-export type InvitationSection = "intro" | "date" | "venue" | "dressCode" | "notes" | "rsvp";
+export type InvitationSection = "intro" | "date" | "venue" | "notes" | "rsvp";
+
+export const invitationBackground = "#eee3cb";
 
 type Localized = Record<Language, string>;
 
@@ -9,7 +11,6 @@ type WeddingConfig = {
   groomName: Localized;
   brideInitial: string;
   groomInitial: string;
-  previewMode: boolean;
   weddingDate: string | null;
   weddingEndDate: string | null;
   weddingTimezone: string;
@@ -17,7 +18,6 @@ type WeddingConfig = {
   country: Localized;
   mapsUrl: string;
   rsvpDeadline: string | null;
-  dressCodeColors: readonly { name: "sage" | "blush" | "lavender" | "sky" | "peach"; hex: string }[];
   contactInformation: Localized | null;
   musicStoragePath: string | null;
   localMusicUrl: string;
@@ -33,8 +33,6 @@ export const wedding: WeddingConfig = {
   brideInitial: "R",
   groomInitial: "O",
 
-  // The event details are confirmed. Preview mode controls RSVP storage.
-  previewMode: true,
   weddingDate: "2027-01-22T16:00:00+02:00",
   weddingEndDate: null,
   weddingTimezone: "Africa/Cairo",
@@ -42,13 +40,6 @@ export const wedding: WeddingConfig = {
   country: { en: "Egypt", ar: "مصر" },
   mapsUrl: "https://maps.google.com/maps?client=safari&fvr=1&pvq=Cg0vZy8xMXczNmY3OXI5&vet=10CAAQoqAOahcKEwiwrOfWscGYAxUAAAAAHQAAAAAQFg..i&cs=0&um=1&ie=UTF-8&fb=1&gl=eg&sa=X&ftid=0x14581b006410344d:0x9b8c7262226bf9a4",
   rsvpDeadline: null,
-  dressCodeColors: [
-    { name: "sage", hex: "#aab49c" },
-    { name: "blush", hex: "#d9b4b1" },
-    { name: "lavender", hex: "#c4b8cf" },
-    { name: "sky", hex: "#b8cbd4" },
-    { name: "peach", hex: "#e7cbb1" },
-  ],
   contactInformation: null,
   musicStoragePath: "invitation/music/addash-kan-fi-nass-piano-solo.mp3",
   localMusicUrl: "/audio/addash-kan-fi-nass-piano-solo.mp3",
@@ -59,7 +50,6 @@ export const wedding: WeddingConfig = {
     intro: true,
     date: true,
     venue: true,
-    dressCode: true,
     notes: true,
     rsvp: true,
   },
