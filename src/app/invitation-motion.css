@@ -247,7 +247,6 @@ html[data-tab-hidden] .wax-seal::after,
 
 .intro { --section-size: 46rem; }
 .date-section { --section-size: 46rem; }
-.venue-section { --section-size: 39rem; }
 .notes-section { --section-size: 39rem; }
 
 .paper-section [data-step="1"] { --entry-delay: var(--chapter-stagger); }
@@ -255,7 +254,7 @@ html[data-tab-hidden] .wax-seal::after,
 .paper-section [data-step="3"] { --entry-delay: calc(3 * var(--chapter-stagger)); }
 .paper-section [data-step="4"] { --entry-delay: calc(4 * var(--chapter-stagger)); }
 
-.intro-flowers, .venue-flowers, .rsvp-flowers-right { --flower-in: 21px; }
+.intro-flowers, .rsvp-flowers-right { --flower-in: 21px; }
 .date-flowers, .notes-sprigs, .intro-sprigs, .rsvp-flowers-left { --flower-in: -21px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -276,7 +275,6 @@ html[data-tab-hidden] .wax-seal::after,
   .paper-section[data-entry="entered"] [data-enter="heading"] { --entry-delay: calc(.8 * var(--chapter-stagger)); }
   .paper-section[data-entry="entered"] [data-enter="names"] { --entry-delay: var(--chapter-stagger); }
   .paper-section[data-entry="entered"] [data-enter="date"] { animation-name: date-arrive; }
-  .paper-section[data-entry="entered"] [data-enter="watercolor"] { animation-name: watercolor-arrive; }
   .paper-section[data-entry="entered"] [data-enter="tile"] {
     animation-name: detail-arrive;
     animation-duration: calc(var(--chapter-duration) - 110ms);
@@ -302,15 +300,14 @@ html[data-tab-hidden] .wax-seal::after,
   to { opacity: 1; transform: translateY(0); clip-path: inset(-16% -12% -20%); }
 }
 @keyframes date-arrive { from { opacity: .12; transform: translateY(23px) scale(.98); } }
-@keyframes watercolor-arrive { from { opacity: 0; transform: translateY(12px); } }
 @keyframes detail-arrive { from { opacity: 0; transform: translateY(13px) scale(.96); } }
 @keyframes form-arrive { from { opacity: .45; transform: translateY(10px); } }
 @keyframes closing-arrive { from { opacity: .32; transform: translateY(12px); } }
 
 @supports (animation-timeline: view()) {
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :is(.date-flowers, .venue-flowers) { background-image: none; }
-    :is(.date-flowers, .venue-flowers)::before {
+    .date-flowers { background-image: none; }
+    .date-flowers::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -340,8 +337,6 @@ html[data-tab-hidden] .wax-seal::after,
 .intro-sprigs { width: 55%; }
 .date-flowers { width: 54%; left: -16%; }
 .date-edge-sprig { width: 31%; right: -14%; bottom: .4rem; rotate: 147deg; opacity: .64; --flower-in: 14px; }
-.venue-flowers { width: 43%; right: -14%; }
-.venue-edge-sprig { width: 26%; left: -10%; bottom: 2rem; rotate: -25deg; opacity: .56; --flower-in: -13px; }
 .notes-edge-flowers { width: 34%; right: -18%; bottom: .5rem; rotate: -11deg; opacity: .82; --flower-in: 17px; }
 .rsvp-flowers-left { width: 59%; left: -19%; }
 .rsvp-flowers-right { width: 49%; right: -17%; }

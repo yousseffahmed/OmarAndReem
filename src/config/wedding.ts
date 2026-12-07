@@ -13,6 +13,8 @@ type WeddingConfig = {
   weddingEndDate: string | null;
   weddingTimezone: string;
   venueName: Localized;
+  venueShortName: Localized;
+  venueArea: Localized;
   country: Localized;
   mapsUrl: string;
   rsvpDeadline: string | null;
@@ -35,6 +37,8 @@ export const wedding: WeddingConfig = {
   weddingEndDate: null,
   weddingTimezone: "Africa/Cairo",
   venueName: { en: "Maqam, Orabi Obour", ar: "مقام، عرابي، العبور" },
+  venueShortName: { en: "Maqam", ar: "مقام" },
+  venueArea: { en: "Orabi, Obour", ar: "عرابي، العبور" },
   country: { en: "Egypt", ar: "مصر" },
   mapsUrl: "https://maps.google.com/maps?client=safari&fvr=1&pvq=Cg0vZy8xMXczNmY3OXI5&vet=10CAAQoqAOahcKEwiwrOfWscGYAxUAAAAAHQAAAAAQFg..i&cs=0&um=1&ie=UTF-8&fb=1&gl=eg&sa=X&ftid=0x14581b006410344d:0x9b8c7262226bf9a4",
   rsvpDeadline: null,

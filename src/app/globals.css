@@ -296,27 +296,6 @@ button { cursor: pointer; }
 .stationery-link--filled:hover { background: #405738; }
 .stationery-link:disabled { opacity: .65; cursor: wait; }
 
-.venue-section { padding-block: 4.6rem 3.35rem; }
-.venue-flowers { width: 40%; aspect-ratio: .9; right: -12%; top: -.9rem; rotate: -14deg; }
-.venue-details { margin: 1.05rem auto 0; }
-.venue-details p { font-size: 1.1rem; letter-spacing: .04em; }
-.venue-details .stationery-link { margin-top: 1rem; }
-.venue-section .section-italic { margin-top: .6rem; }
-.venue-art {
-  position: relative;
-  width: min(31rem, 100cqw);
-  margin: .95rem 0 .45rem;
-  margin-inline-start: calc((100% - min(31rem, 100cqw)) / 2);
-}
-.venue-art img { display: block; width: 100%; height: auto; }
-.venue-art-flowers {
-  width: 38%;
-  left: -4%;
-  bottom: 0;
-  rotate: 20deg;
-  opacity: .9;
-}
-
 .notes-section { --section-size: 44rem; padding-block: 5rem; }
 .notes-sprigs { width: 52%; left: -18%; top: -.85rem; rotate: 121deg; opacity: .66; }
 .guest-notes { margin: 0 auto; max-width: 20rem; }
@@ -420,8 +399,7 @@ html[lang="ar"] .section-italic { font-style: normal; line-height: 1.55; }
 html[lang="ar"] .reading-copy { font-size: clamp(1.13rem, 5.1cqw, 1.4rem); line-height: 1.7; }
 html[lang="ar"] .envelope-date,
 html[lang="ar"] .intro-date,
-html[lang="ar"] .date-year,
-html[lang="ar"] .venue-details p { letter-spacing: normal; }
+html[lang="ar"] .date-year { letter-spacing: normal; }
 html[lang="ar"] .envelope-date { direction: ltr; }
 html[lang="ar"] .date-lockup { line-height: 1.13; }
 html[lang="ar"] .date-number { font-size: clamp(4.9rem, 23cqw, 6.8rem); line-height: 1; }

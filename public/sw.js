@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v8";
+const CACHE = "omar-reem-v9";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -11,7 +11,8 @@ const ASSETS = [
   "/icons/icon-maskable.png",
   "/icons/apple-touch-icon.png",
   "/assets/backgrounds/anthurium-linen.webp",
-  "/assets/venue/maqam-watercolor.webp",
+  "/assets/venue/maqam-courtyard.webp",
+  "/assets/venue/anthurium-garden.webp",
   "/assets/envelope/anthurium-embossed-paper.webp",
   "/assets/envelope/olive-ribbon.webp",
   "/assets/flowers/anthurium/upper-left.webp",
