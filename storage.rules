@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // The server resolves download URLs only for configured invitation media.
+    match /{object=**} {
+      allow read, write: if false;
+    }
+  }
+}
