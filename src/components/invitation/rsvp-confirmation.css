@@ -14,7 +14,7 @@
   width: min(100%, 37rem);
   min-block-size: 100svh;
   text-align: center;
-  padding: max(5.6rem, calc(env(safe-area-inset-top) + 4rem)) clamp(1.5rem, 5.5vw, 3.4rem)
+  padding: max(var(--chapter-clearance), 5.1rem) clamp(1.5rem, 5.5vw, 3.4rem)
     max(4rem, calc(env(safe-area-inset-bottom) + 3rem));
 }
 

@@ -12,7 +12,7 @@ export function Venue() {
   const { language, t } = useLanguage();
 
   return (
-    <AnimatedSection className="venue-section" labelledBy="venue-heading">
+    <AnimatedSection chapter="venue" className="venue-section" labelledBy="venue-heading">
       <div className="venue-copy">
         <Flowers kind="breath-branch" className="venue-margin-sprig" />
         <h2 className="script" data-enter="heading" id="venue-heading">

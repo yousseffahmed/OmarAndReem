@@ -1,7 +1,7 @@
 html { scrollbar-gutter: stable; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.invitation-frame[data-phase="open"]:not([data-language-transition], [data-thank-you])):not(:has(.rsvp-form :focus)) {
+  html:has(.invitation-frame[data-deck-ready]:not([data-language-transition], [data-keyboard], [data-thank-you])):not(:has(.rsvp-form :focus, .calendar-choice[open])) {
     scroll-snap-type: y proximity;
   }
 }
@@ -20,13 +20,90 @@ html:has(.invitation-frame[data-language-transition]) {
   pointer-events: none;
 }
 
+/* One document scroller and a protected rail that never changes a chapter's geometry. */
+.chapter-ruler {
+  position: fixed;
+  inset: 0 auto auto 0;
+  block-size: 100svh;
+  inline-size: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.invitation-rail {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  height: var(--rail-height);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: max(.15rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) 0 max(.75rem, env(safe-area-inset-left));
+  direction: ltr;
+  pointer-events: none;
+}
+.invitation-frame[data-phase="open"] .invitation-rail {
+  background: linear-gradient(var(--paper-color) 73%, var(--paper-wash) 86%, transparent);
+}
+.invitation-frame[data-thank-you] .music-toggle { grid-column: 3; }
+.chapter-progress { display: flex; gap: .5rem; align-items: center; position: relative; opacity: .75; }
+.chapter-progress::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  inset: 50% .12rem auto;
+  background: #968d695e;
+  z-index: -1;
+}
+.chapter-progress i {
+  width: .27rem;
+  height: .27rem;
+  border: 1px solid #827e60;
+  border-radius: 70% 25%;
+  background: var(--paper-color);
+  rotate: -38deg;
+}
+[data-active-chapter="announcement"] [data-marker="announcement"],
+[data-active-chapter="date"] [data-marker="date"],
+[data-active-chapter="venue"] [data-marker="venue"],
+[data-active-chapter="guestbook"] [data-marker="guestbook"] { background: #657351; scale: 1.24; }
+.invitation-frame[data-keyboard] .chapter-progress,
+.invitation-frame:has(.rsvp-form :focus) .chapter-progress { visibility: hidden; }
+.rsvp-form :is(input, textarea, button), .calendar-choice :is(summary, a) {
+  scroll-margin-block: var(--chapter-clearance) 1.15rem;
+}
+
+.chapter-cue {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 max(1.3rem, calc(env(safe-area-inset-bottom) + .8rem));
+  margin-inline: auto;
+  min-height: var(--touch-size);
+  width: max-content;
+  padding: .2rem .6rem;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.12;
+  transition: opacity 210ms var(--ease-paper);
+}
+.invitation-frame[data-cue-passed] .chapter-cue:not(:focus-visible) { opacity: .36; }
+.invitation-frame:not([data-phase="open"]) .chapter-cue { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .invitation-frame[data-deck-ready][data-active-chapter="announcement"]:not([data-cue-passed], [data-scrolling]) .chapter-cue svg {
+    animation: cue-leaf 3s ease-in-out 2;
+  }
+  html[data-tab-hidden] .chapter-cue svg { animation-play-state: paused !important; }
+}
+@keyframes cue-leaf { 50% { translate: 0 3px; } }
+
 .language-toggle {
   --language-cell: 2.15rem;
   --language-divider-width: .48rem;
-  position: fixed;
-  z-index: 20;
-  top: max(.65rem, env(safe-area-inset-top));
-  left: max(.75rem, env(safe-area-inset-left));
+  position: relative;
+  justify-self: start;
+  pointer-events: auto;
   display: grid;
   grid-template-columns: var(--language-cell) var(--language-divider-width) var(--language-cell);
   align-items: stretch;
@@ -220,7 +297,9 @@ html[data-tab-hidden] .wax-seal::after,
 .invitation-frame[data-language-transition="covered"] .petals > i { animation-play-state: paused; }
 
 /* Only chapters that fit a viewport become proximity snap points. */
-.paper-section[data-snap="true"] { scroll-snap-align: start; }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-section[data-chapter-stop] { scroll-snap-align: start; scroll-snap-stop: normal; }
+}
 
 .paper-section [data-step="1"] { --entry-delay: var(--chapter-stagger); }
 .paper-section [data-step="2"] { --entry-delay: calc(2 * var(--chapter-stagger)); }
@@ -244,7 +323,11 @@ html[data-tab-hidden] .wax-seal::after,
   .intro[data-entry="entered"] [data-enter="names"] { animation: none; }
   .paper-section[data-entry="entered"] [data-enter="heading"] { --entry-delay: calc(.8 * var(--chapter-stagger)); }
   .paper-section[data-entry="entered"] [data-enter="names"] { --entry-delay: var(--chapter-stagger); }
-  .paper-section[data-entry="entered"] [data-enter="date"] { animation-name: date-arrive; }
+  .date-section[data-entry="entered"] [data-enter="date"] { animation: none; }
+  .date-section[data-entry="entered"] .date-number { animation: date-ink 640ms var(--ease-paper) 60ms backwards; }
+  .date-section[data-entry="entered"] :is(.date-weekday, .date-month-year) { animation: text-arrive 430ms var(--ease-paper) 165ms backwards; }
+  .date-section[data-entry="entered"] .countdown { animation: date-arrive 490ms var(--ease-paper) 230ms backwards; }
+  .rsvp-section[data-entry="entered"] .guest-letter { animation: form-arrive 520ms var(--ease-paper) 45ms backwards; }
   .paper-section[data-entry="entered"] [data-enter="form"] { animation-name: form-arrive; }
   .rsvp-section [data-ending="waiting"],
   .rsvp-section:has([data-ending="waiting"]) > .flower-decoration { opacity: 0; animation: none; }
@@ -264,6 +347,7 @@ html[data-tab-hidden] .wax-seal::after,
   from { opacity: .06; transform: translateY(19px); clip-path: inset(0 -12% 100%); }
   to { opacity: 1; transform: translateY(0); clip-path: inset(-16% -12% -20%); }
 }
+@keyframes date-ink { from { opacity: .35; clip-path: inset(14% -3% 100%); translate: 0 8px; } }
 @keyframes date-arrive { from { opacity: .12; transform: translateY(23px) scale(.98); } }
 @keyframes form-arrive { from { opacity: .45; transform: translateY(10px); } }
 @keyframes closing-arrive { from { opacity: .32; transform: translateY(12px); } }
@@ -289,7 +373,7 @@ html[data-tab-hidden] .wax-seal::after,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .language-toggle, .language-indicator, .language-label { transition: none; }
+  .language-toggle, .language-indicator, .language-label, .chapter-cue { transition: none; }
   .language-toggle:active { transform: none; }
   .invitation-frame[data-language-transition="opening"] .invitation-scene { animation: none; }
   .envelope-ribbon canvas { display: none; }

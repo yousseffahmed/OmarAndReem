@@ -1,9 +1,10 @@
 .paper-section.venue-section {
   display: flex;
   flex-direction: column;
-  min-height: clamp(35rem, 81svh, 46rem);
-  gap: clamp(.5rem, 2.8cqw, .95rem);
-  padding: clamp(4.1rem, 13cqw, 4.75rem) 0 clamp(1.5rem, 6cqw, 2.15rem);
+  justify-content: center;
+  min-block-size: 100svh;
+  gap: clamp(.3rem, 2cqw, .85rem);
+  padding: var(--chapter-clearance) 0 clamp(1.15rem, 5cqw, 2.45rem);
   overflow: clip;
 }
 
@@ -18,7 +19,7 @@
   position: relative;
   width: fit-content;
   max-width: 94%;
-  font-size: clamp(2.95rem, 13.6cqw, 4.5rem);
+  font-size: clamp(2.75rem, 12.7cqw, 4.35rem);
   font-weight: 400;
   line-height: .99;
 }
@@ -38,7 +39,7 @@
 }
 
 .venue-address {
-  margin-block-start: clamp(1rem, 4cqw, 1.65rem);
+  margin-block-start: clamp(.72rem, 3.6cqw, 1.35rem);
   margin-inline-start: clamp(1.05rem, 6cqw, 2rem);
   width: fit-content;
 }
@@ -87,7 +88,8 @@
 .venue-landscape {
   position: relative;
   isolation: isolate;
-  margin: 0;
+  margin: 0 auto;
+  width: min(100%, max(16rem, calc((100svh - 18.85rem) * 1.14)));
   min-width: 0;
 }
 
@@ -158,3 +160,14 @@ html[lang="ar"] .venue-margin-sprig {
 @keyframes venue-botanical {
   from { opacity: 0; translate: -4px 7px; }
 }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .venue-landscape {
+      animation: courtyard-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 96%;
+    }
+  }
+}
+@keyframes courtyard-depth { from { translate: 0 9px; } to { translate: 0 0; } }

@@ -12,7 +12,7 @@ export function Rsvp() {
   const { language, t } = useLanguage();
   const { rsvpDeadline, contactInformation } = wedding;
   return (
-    <AnimatedSection className="rsvp-section" labelledBy="rsvp-heading">
+    <AnimatedSection chapter="guestbook" className="rsvp-section" labelledBy="rsvp-heading">
       <div className="section-content">
         {wedding.enabledSections.notes && <GuestNotes />}
         <div className="guestbook-heading">

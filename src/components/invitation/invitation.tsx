@@ -10,6 +10,7 @@ import { Envelope } from "./envelope/envelope";
 import { useWeddingAudio } from "./use-wedding-audio";
 import { ChapterSuspended } from "./animation/animated-section";
 import { LanguageDoors } from "./animation/language-doors";
+import { useChapterScroll } from "./animation/use-chapter-scroll";
 import { useLanguageTransition } from "./animation/use-language-transition";
 import { RsvpConfirmation, ThankYouCard } from "./rsvp-confirmation";
 
@@ -31,11 +32,14 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
   const openingStarted = useRef(false);
   const focusedOnOpen = useRef(false);
   const invite = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const thankYouHeading = useRef<HTMLHeadingElement>(null);
   const invitationScroll = useRef(0);
   const returningToInvitation = useRef(false);
   const pushedCard = useRef(false);
   const showCard = phase === "open" && viewingCard && receipt !== null;
+
+  useChapterScroll(frame, invite, phase === "open" && !showCard);
 
   const finishOpening = useCallback(() => setPhase("open"), []);
 
@@ -112,8 +116,34 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div className="invitation-frame" data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
-        <LanguageToggle target={transition?.target} onSwitch={begin} />
+      <div ref={frame} className="invitation-frame" data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
+        <span className="chapter-ruler" aria-hidden="true" />
+        <header className="invitation-rail">
+          <LanguageToggle target={transition?.target} onSwitch={begin} />
+          {phase === "open" && !showCard && (
+            <div className="chapter-progress" aria-hidden="true">
+              <i data-marker="announcement" />
+              <i data-marker="date" />
+              <i data-marker="venue" />
+              <i data-marker="guestbook" />
+            </div>
+          )}
+          {phase === "open" && musicSource && <button
+            type="button"
+            className="music-toggle"
+            aria-label={playing ? t.pauseMusic : t.playMusic}
+            data-audio-issue={issue ?? undefined}
+            title={issue && issue !== "blocked" ? t.musicUnavailable : undefined}
+            data-playing={playing}
+            onClick={toggleMusic}
+          >
+            <span className="vinyl-record" aria-hidden="true">
+              <span className="vinyl-label">
+                <Image src="/icons/or-monogram.svg" alt="" width={16} height={16} />
+              </span>
+            </span>
+          </button>}
+        </header>
         <div className="invitation-scene" inert={switching}>
           {musicSource && (
             <audio
@@ -138,31 +168,14 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
             </RsvpConfirmation.Provider>
           </main>
           {showCard && <ThankYouCard receipt={receipt} heading={thankYouHeading} onBack={backToInvitation} />}
-          {phase === "open" && (
-            <>
-              {!showCard && <div className="petals" aria-hidden="true">
-                {petals.map(([x, size, duration, delay], index) => (
-                  <i key={x} className={index % 3 === 0 ? "petal" : "blossom"} style={{
-                    left: `${x}%`, width: size, animationDuration: `${duration}s`, animationDelay: `${delay}s`,
-                  }} />
-                ))}
-              </div>}
-              {musicSource && <button
-                type="button"
-                className="music-toggle"
-                aria-label={playing ? t.pauseMusic : t.playMusic}
-                data-audio-issue={issue ?? undefined}
-                title={issue && issue !== "blocked" ? t.musicUnavailable : undefined}
-                data-playing={playing}
-                onClick={toggleMusic}
-              >
-                <span className="vinyl-record" aria-hidden="true">
-                  <span className="vinyl-label">
-                    <Image src="/icons/or-monogram.svg" alt="" width={16} height={16} />
-                  </span>
-                </span>
-              </button>}
-            </>
+          {phase === "open" && !showCard && (
+            <div className="petals" aria-hidden="true">
+              {petals.map(([x, size, duration, delay], index) => (
+                <i key={x} className={index % 3 === 0 ? "petal" : "blossom"} style={{
+                  left: `${x}%`, width: size, animationDuration: `${duration}s`, animationDelay: `${delay}s`,
+                }} />
+              ))}
+            </div>
           )}
           {phase !== "open" && (
             <Envelope opening={phase === "opening"} covered={transition?.stage === "covered"} onOpen={openInvitation} onFinish={finishOpening} />

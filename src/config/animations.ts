@@ -16,7 +16,7 @@ export const animation = {
   },
   envelope: {
     ribbonStart: 125,
-    ribbonEnd: 965,
+    ribbonEnd: 1150,
     sealStart: 610,
     sealReleased: 955,
     sealEnd: 1200,

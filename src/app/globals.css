@@ -27,6 +27,8 @@
   --ease-paper: cubic-bezier(.22,.61,.36,1);
   --touch-size: 2.75rem;
   --reading-width: 22rem;
+  --rail-height: max(3.65rem, calc(env(safe-area-inset-top) + 3.35rem));
+  --chapter-clearance: calc(var(--rail-height) + .9rem);
   --ink: #333d30;
   --green: #304c3a;
   --sage: #788874;
@@ -213,7 +215,7 @@ button { cursor: pointer; }
   position: absolute;
   z-index: 2;
   inset-inline: 0;
-  top: max(79.3%, calc(26.2% + min(46svh, 85cqw) + 2rem));
+  top: max(76%, calc(26.2% + min(46svh, 85cqw) + 1.45rem));
   width: max-content;
   max-width: 100%;
   margin-inline: auto;
@@ -237,7 +239,7 @@ button { cursor: pointer; }
   position: relative;
   display: grid;
   align-content: center;
-  min-height: var(--section-size, auto);
+  min-block-size: var(--section-size, auto);
   padding: 4.5rem clamp(1.4rem, 9cqw, 3.25rem);
 }
 .section-content { position: relative; z-index: 1; min-width: 0; }
@@ -262,9 +264,18 @@ button { cursor: pointer; }
 
 .intro {
   align-content: center;
-  min-height: min(92svh, 47rem);
-  padding: max(5.75rem, calc(env(safe-area-inset-top) + 4.5rem))
-    clamp(1.15rem, 6cqw, 2.25rem) clamp(4.6rem, 14cqw, 7rem);
+  min-block-size: 100svh;
+  padding: max(var(--chapter-clearance), 5.25rem)
+    clamp(1.15rem, 6cqw, 2.25rem) clamp(5.6rem, 16cqw, 7.5rem);
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: var(--chapter-clearance) 7% 6%;
+  border: 1px solid #aa9b754f;
+  border-radius: 48% 48% 1.5% 1.5% / 15% 15% 1.5% 1.5%;
+  mask-image: radial-gradient(ellipse, transparent 39%, #000 83%);
+  pointer-events: none;
 }
 .intro-flowers { width: 66%; top: -1.3rem; right: -14%; rotate: 9deg; }
 .intro-sprigs { width: 52%; bottom: -.9rem; left: -12%; rotate: 29deg; opacity: .81; }
@@ -278,7 +289,8 @@ button { cursor: pointer; }
 
 .date-section {
   position: relative;
-  padding-block: clamp(4.75rem, 12cqw, 6rem) clamp(3.7rem, 11cqw, 5.4rem);
+  min-block-size: 100svh;
+  padding-block: max(var(--chapter-clearance), 4.7rem) clamp(2rem, 10cqw, 4.4rem);
 }
 .date-section h2.script {
   font-size: clamp(2.65rem, 11cqw, 4rem);
@@ -351,19 +363,34 @@ button { cursor: pointer; }
 }
 .paper-link span { text-decoration: underline; text-underline-offset: .22em; text-decoration-color: var(--olive-rule); }
 .paper-link:hover span { text-decoration-color: currentColor; }
-.date-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.15rem; margin-block-start: .65rem; }
-.date-google { font-size: .98rem; font-weight: 600; }
+.calendar-choice {
+  width: fit-content;
+  margin: .52rem auto 0;
+  position: relative;
+  z-index: 2;
+}
+.calendar-choice summary { justify-content: center; cursor: pointer; list-style: none; }
+.calendar-choice summary::-webkit-details-marker { display: none; }
+.calendar-options {
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+  width: fit-content;
+  min-width: 13rem;
+  border-block: 1px solid var(--paper-edge);
+  padding: .15rem .8rem;
+}
+.calendar-options .paper-link { font-size: .99rem; }
 
 .rsvp-section {
-  padding-block: clamp(3.1rem, 9cqw, 4.4rem) max(4.75rem, calc(env(safe-area-inset-bottom) + 4rem));
+  padding-block: var(--chapter-clearance) max(4.75rem, calc(env(safe-area-inset-bottom) + 4rem));
 }
 .guest-letter {
   position: relative;
   isolation: isolate;
   width: min(100%, var(--reading-width));
-  margin: 0 auto 3.7rem;
-  padding: 1.1rem clamp(.7rem, 3cqw, 1.25rem) 1.25rem;
-  border-block: 1px solid #b0a182a6;
+  margin: 0 auto 2.6rem;
+  padding: .55rem clamp(.7rem, 3cqw, 1.25rem) .4rem;
 }
 .guest-letter-sprig { width: 2.2rem; height: .8rem; color: var(--sage); margin: 0 auto .35rem; }
 .guest-letter h3.script { font-size: clamp(1.65rem, 7cqw, 2.5rem); font-weight: 400; margin-bottom: .45rem; }
@@ -391,7 +418,7 @@ button { cursor: pointer; }
 }
 .rsvp-form textarea {
   --note-line: 1.65rem;
-  min-height: calc(var(--note-line) * 3);
+  min-height: calc(var(--note-line) * 4);
   padding: 0 .12rem;
   resize: vertical;
   line-height: var(--note-line);
@@ -420,7 +447,20 @@ button { cursor: pointer; }
   transition: background-color 200ms, border-color 200ms, transform 140ms;
 }
 .guestbook-option > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.guestbook-option:has(input:checked) { background: #dce0c76e; border-color: #687a57; }
+.guestbook-option:has(input:checked) {
+  background: #dce1c9bf;
+  border-color: #687a57;
+  box-shadow: inset 0 0 0 2px #7684632b;
+}
+.guestbook-option:has(input:checked)::after {
+  content: "";
+  position: absolute;
+  inset: .43rem .43rem auto auto;
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #5e714d;
+}
 .guestbook-option:has(input:focus-visible) { outline: 2px solid #526b52; outline-offset: 3px; }
 .guestbook-option:active { transform: translateY(1px); }
 .guestbook-option-icon { color: #5e6b4e; }
@@ -451,10 +491,9 @@ button { cursor: pointer; }
 .rsvp-flowers-right { width: 37%; right: -17%; bottom: 1rem; rotate: -12deg; opacity: .74; }
 
 .music-toggle {
-  position: fixed;
-  z-index: 5;
-  bottom: max(.85rem, calc(env(safe-area-inset-bottom) + .38rem));
-  left: max(.75rem, env(safe-area-inset-left));
+  position: relative;
+  justify-self: end;
+  pointer-events: auto;
   display: grid;
   place-items: center;
   width: var(--touch-size);
@@ -485,11 +524,12 @@ button { cursor: pointer; }
 }
 .vinyl-label img { width: .79rem; height: auto; }
 .music-toggle:hover .vinyl-label { background: #f3d4bc; }
+.music-toggle:active { transform: scale(.96); }
 html[data-tab-hidden] .music-toggle .vinyl-record { animation-play-state: paused; }
 @keyframes turn-record { to { rotate: 360deg; } }
 
 .petals { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; max-width: 46rem; margin-inline: auto; }
-.invitation-frame:has(.rsvp-form :focus) .petals { visibility: hidden; }
+.invitation-frame:has(.rsvp-form :focus) .petals, .invitation-frame[data-active-chapter="guestbook"] .petals { visibility: hidden; }
 .petals i {
   position: absolute;
   top: -1.5rem;
@@ -506,6 +546,12 @@ html[data-tab-hidden] .music-toggle .vinyl-record { animation-play-state: paused
   100% { transform: translate3d(-1.2rem, 108vh, 0) rotate(320deg); opacity: 0; }
 }
 
+@media (max-height: 690px) {
+  .date-section { padding-block-end: 1.2rem; }
+  .date-lockup { margin-block-start: .5rem; }
+  .event-time { margin-block-end: 1.05rem; }
+  .date-section h2.script { font-size: clamp(2.35rem, 10.25cqw, 3.35rem); }
+}
 @media (max-height: 460px) and (orientation: landscape) {
   .cover-column { max-width: 19rem; }
   .cover-message { font-size: .95rem; bottom: 73.5%; }

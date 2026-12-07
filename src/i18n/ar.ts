@@ -17,6 +17,8 @@ export const ar: typeof en = {
   countdown: "العد التنازلي ليوم زفافنا",
   arrived: "حلّ يوم الزفاف",
   countdownUnits: ["أيام", "ساعات", "دقائق", "ثوانٍ"],
+  discoverMore: "اكتشفوا المزيد",
+  calendarFile: "تقويم Apple / ملف التقويم",
   addCalendar: "احفظوا موعد زفافنا",
   googleCalendar: "تقويم Google",
   wedding: "زفاف",

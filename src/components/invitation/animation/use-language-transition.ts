@@ -12,6 +12,7 @@ type ScrollAnchor = {
   section: HTMLElement | undefined;
   fraction: number;
   y: number;
+  atRest: boolean;
 };
 
 const timing = animation.language;
@@ -19,7 +20,7 @@ const wait = (milliseconds: number) => new Promise<void>((resolve) => window.set
 
 function captureAnchor(): ScrollAnchor {
   const y = window.scrollY;
-  const guide = window.innerHeight * timing.viewportAnchor;
+  const guide = (window.visualViewport?.height ?? window.innerHeight) * timing.viewportAnchor;
   const section = y > 1 ? Array.from(document.querySelectorAll<HTMLElement>("main > section"))
     .find((chapter) => {
       const rect = chapter.getBoundingClientRect();
@@ -27,13 +28,14 @@ function captureAnchor(): ScrollAnchor {
     }) : undefined;
 
   const rect = section?.getBoundingClientRect();
-  return { section, fraction: rect ? (guide - rect.top) / rect.height : 0, y };
+  return { section, fraction: rect ? (guide - rect.top) / rect.height : 0, y, atRest: Boolean(rect && Math.abs(rect.top) <= 8) };
 }
 
-function restoreAnchor({ section, fraction, y }: ScrollAnchor) {
+function restoreAnchor({ section, fraction, y, atRest }: ScrollAnchor) {
   const rect = section?.getBoundingClientRect();
   const top = rect
-    ? window.scrollY + rect.top + fraction * rect.height - window.innerHeight * timing.viewportAnchor
+    ? window.scrollY + rect.top + (atRest ? 0 : fraction * rect.height -
+      (window.visualViewport?.height ?? window.innerHeight) * timing.viewportAnchor)
     : y;
   window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
 }

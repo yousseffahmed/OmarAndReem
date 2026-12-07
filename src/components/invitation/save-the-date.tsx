@@ -14,7 +14,7 @@ export function SaveTheDate() {
   const calendar = calendarUrl(language);
 
   return (
-    <AnimatedSection className="date-section" labelledBy="date-heading">
+    <AnimatedSection chapter="date" className="date-section" labelledBy="date-heading">
       <Flowers kind="upper-left" className="date-flowers" />
       <Flowers kind="breath-branch" className="date-edge-sprig" />
       <div className="section-content">
@@ -34,14 +34,24 @@ export function SaveTheDate() {
             </time>
             <p data-enter="copy" data-step="2" className="event-time">{t.eventTime} {weddingTime(language, weddingDate)}</p>
             <Countdown date={weddingDate} />
-            <div className="date-links" data-enter="copy" data-step="3">
-              <a className="paper-link" href={`/calendar?lang=${language}`} download="omar-and-reem.ics">
+            <details className="calendar-choice" onKeyDown={event => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}>
+              <summary className="paper-link">
                 <CalendarDays size={15} aria-hidden="true" /> <span>{t.addCalendar}</span>
-              </a>
-              {calendar && <a className="paper-link date-google" href={calendar} target="_blank" rel="noreferrer">
-                <span>{t.googleCalendar}</span>
-              </a>}
-            </div>
+              </summary>
+              <div className="calendar-options">
+                <a className="paper-link" href={`/calendar?lang=${language}`} download="omar-and-reem.ics">
+                  <span>{t.calendarFile}</span>
+                </a>
+                {calendar && <a className="paper-link" href={calendar} target="_blank" rel="noreferrer">
+                  <span>{t.googleCalendar}</span>
+                </a>}
+              </div>
+            </details>
           </>
         ) : <p className="reading-copy">{t.datePending}</p>}
       </div>

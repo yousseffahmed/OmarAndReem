@@ -22,13 +22,13 @@ function useChapterEntry<Element extends HTMLElement>() {
 
   useEffect(() => {
     const section = element.current;
-    if (!section || entered || suspended || reduced) return;
+    if (!section || entered || suspended || reduced || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       setEntered(true);
       observer.disconnect();
-    }, { rootMargin: timing.entryMargin });
+    }, { rootMargin: timing.entryMargin, threshold: 0 });
 
     observer.observe(section);
     return () => observer.disconnect();
@@ -37,34 +37,20 @@ function useChapterEntry<Element extends HTMLElement>() {
   return { element, entry: entered ? "entered" : "waiting" } as const;
 }
 
-export function AnimatedSection({ className, labelledBy, children }: {
+export function AnimatedSection({ className, labelledBy, chapter, children }: {
   className: string;
   labelledBy: string;
+  chapter: "announcement" | "date" | "venue" | "guestbook";
   children: ReactNode;
 }) {
   const { element, entry } = useChapterEntry<HTMLElement>();
-  const [snap, setSnap] = useState(false);
-  useEffect(() => {
-    const chapter = element.current;
-    if (!chapter || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      setSnap(chapter.offsetHeight > 0 && chapter.offsetHeight <= window.innerHeight + 1);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(chapter);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [element]);
   return (
     <section
       ref={element}
       className={`paper-section ${className}`}
       aria-labelledby={labelledBy}
+      data-chapter={chapter}
       data-entry={entry}
-      data-snap={snap}
       style={style}
     >
       {children}

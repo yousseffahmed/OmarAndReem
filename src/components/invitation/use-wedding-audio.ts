@@ -17,6 +17,20 @@ export function useWeddingAudio(source: string | null) {
 
   useEffect(() => () => cancelAnimationFrame(fade.current), []);
 
+  useEffect(() => {
+    if (!source || !("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: "Addash Kan Fi Nass (Piano Solo)",
+      album: "Omar & Reem",
+      artwork: [{ src: "/icons/share-card.webp", sizes: "1200x630", type: "image/webp" }],
+    });
+    return () => { navigator.mediaSession.metadata = null; };
+  }, [source]);
+
+  useEffect(() => {
+    if (source && "mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+  }, [source, playing]);
+
   function playMusic() {
     const element = audio.current;
     if (!element || !element.paused) return;

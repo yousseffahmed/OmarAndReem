@@ -48,7 +48,7 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
       const openAngle = Math.min(169, 180 - Math.acos(flapRatio) * 180 / Math.PI);
       const rise = -Math.min(height * .625, inset + height * .09 - 12);
       const tucked = height * .375;
-      const present = Math.round((root.clientHeight * .36) - inset - height * .46);
+      const present = Math.min(rise, Math.round((root.clientHeight * .36) - inset - height * .46));
       const card = layer("card");
       const paper = layer("handoff");
       const intro = root.parentElement?.querySelector<HTMLElement>(".intro .section-content");
@@ -91,9 +91,18 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
         [0, { transform: "scale(1)", opacity: 1, easing: "ease-out" }],
         [125, { transform: "scale(.94)", opacity: 1, easing: "ease-out" }],
         [270, { transform: "scale(1)", opacity: 1 }],
-        [timing.sealStart, { transform: "scale(1)", opacity: 1, easing: unseal }],
-        [timing.sealReleased, { transform: "translate3d(40%, 18%, 0) rotate(17deg) scale(1.075)", opacity: 1, easing: "ease-in" }],
-        [timing.sealEnd, { transform: "translate3d(62%, 64%, 0) rotate(28deg) scale(.94)", opacity: 0 }],
+        [timing.sealStart, {
+          transform: "scale(1)", opacity: 1, easing: unseal,
+          boxShadow: "0 5px 9px #32302180, inset 0 1px 3px #fffdf5, inset 1px -2px 4px #8c774a7a",
+        }],
+        [timing.sealReleased, {
+          transform: "translate3d(40%, 18%, 0) rotate(17deg) scale(1.075)", opacity: 1, easing: "ease-in",
+          boxShadow: "-4px 11px 15px #32302150, inset 0 1px 3px #fffdf5, inset 1px -2px 4px #8c774a7a",
+        }],
+        [timing.sealEnd, {
+          transform: "translate3d(62%, 64%, 0) rotate(28deg) scale(.94)", opacity: 0,
+          boxShadow: "-7px 17px 21px #32302116, inset 0 1px 3px #fffdf5, inset 1px -2px 4px #8c774a7a",
+        }],
       ]);
 
       animate(layer("hinge"), [
@@ -159,7 +168,7 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
 
       // Older devices can use the bitmap beneath the canvas if it fails to initialise.
       animate(layer("ribbon"), [
-        [0, { opacity: 1 }], [timing.sealStart + 60, { opacity: 1 }],
+        [0, { opacity: 1 }], [timing.sealReleased - 90, { opacity: 1, easing: "ease-out" }],
         [timing.ribbonEnd, { opacity: 0 }],
       ]);
     }
