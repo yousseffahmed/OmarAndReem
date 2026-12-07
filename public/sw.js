@@ -1,4 +1,4 @@
-const CACHE = "reem-omar-v1";
+const CACHE = "omar-reem-v3";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -7,12 +7,19 @@ const ASSETS = [
   "/icons/icon-512.png",
   "/icons/icon-maskable.png",
   "/icons/apple-touch-icon.png",
-  "/assets/backgrounds/floral-linen.webp",
-  "/assets/envelope/embossed-paper.webp",
+  "/assets/backgrounds/anthurium-linen.webp",
+  "/assets/envelope/anthurium-embossed-paper.webp",
   "/assets/envelope/sage-ribbon.webp",
-  "/assets/flowers/peonies.webp",
-  "/assets/flowers/roses.webp",
-  "/assets/flowers/sprigs.webp",
+  "/assets/flowers/anthurium/upper-left.webp",
+  "/assets/flowers/anthurium/upper-right.webp",
+  "/assets/flowers/anthurium/lower-left.webp",
+  "/assets/flowers/anthurium/lower-right.webp",
+  "/assets/flowers/anthurium/cascade.webp",
+  "/assets/flowers/anthurium/breath-arc.webp",
+  "/assets/flowers/anthurium/breath-branch.webp",
+  "/assets/flowers/anthurium/divider.webp",
+  "/assets/flowers/anthurium/falling-spathe.webp",
+  "/assets/flowers/anthurium/falling-blossom.webp",
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,7 +29,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith("reem-omar-") && key !== CACHE)
+    await Promise.all(keys.filter((key) => (key.startsWith("omar-reem-") || key.startsWith("reem-omar-")) && key !== CACHE)
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());

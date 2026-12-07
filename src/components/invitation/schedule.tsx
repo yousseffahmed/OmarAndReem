@@ -8,7 +8,7 @@ const eventIcons = { arrival: GlassWater, entrance: DoorOpen, celebration: Music
 export function Schedule() {
   return (
     <section className="paper-section schedule-section" aria-labelledby="schedule-heading">
-      <Flowers kind="sprigs" className="schedule-sprigs" />
+      <Flowers kind="breath-branch" className="schedule-sprigs" />
       <Reveal className="section-content">
         <h2 id="schedule-heading">Order of the evening</h2>
         <Rule />

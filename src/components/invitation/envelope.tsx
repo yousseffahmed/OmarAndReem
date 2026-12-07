@@ -57,7 +57,7 @@ export function Envelope({ opening, onOpen, onFinish }: {
             aria-disabled={opening}
             aria-describedby="open-instruction"
           >
-            <span aria-hidden="true">{wedding.brideInitial}<i>&amp;</i>{wedding.groomInitial}</span>
+            <span aria-hidden="true">{wedding.groomInitial}<i>&amp;</i>{wedding.brideInitial}</span>
             <Sprig />
           </button>
         </m.div>

@@ -6,7 +6,7 @@ import { Flowers, Rule } from "./stationery";
 export function DressCode() {
   return (
     <section className="paper-section dress-section" aria-labelledby="dress-heading">
-      <Flowers kind="roses" className="dress-flowers" />
+      <Flowers kind="lower-right" className="dress-flowers" />
       <Reveal className="section-content">
         <h2 id="dress-heading">Dress code</h2>
         <Rule small />

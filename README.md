@@ -1,4 +1,4 @@
-# Reem & Omar
+# Omar & Reem
 
 An interactive wedding invitation built with Next.js, React, TypeScript, Tailwind CSS and Motion. The preview opens from an embossed envelope into the full invitation and works locally without accounts or cloud credentials.
 
@@ -17,7 +17,7 @@ All wedding information lives in [src/config/wedding.ts](src/config/wedding.ts).
 
 ## Live setup
 
-1. Create a dedicated Firebase project for Reem & Omar. Enable Firestore and Cloud Storage and deploy this repository’s Firestore and Storage rules to the dedicated project. The rules block direct client access to RSVP records. The Node.js API validates replies and writes them through the Admin SDK to `rsvps/{requestId}`.
+1. Create a dedicated Firebase project for Omar & Reem. Enable Firestore and Cloud Storage and deploy this repository’s Firestore and Storage rules to the dedicated project. The rules block direct client access to RSVP records. The Node.js API validates replies and writes them through the Admin SDK to `rsvps/{requestId}`.
 2. Configure the server-only variables from [.env.example](.env.example) in `.env.local` for development or in Vercel for the appropriate deployment environment. Use a service account from the dedicated project with access to write Firestore documents and read the configured media objects.
 3. Upload licensed guest-facing media to an `invitation/` prefix in the dedicated bucket. Set `musicStoragePath` to the desired object, such as `invitation/music/wedding.mp3`. The object needs a Firebase download token, which Firebase provisions for uploads made in its console. The music endpoint redirects the native audio element to the configured object’s download URL.
 4. Replace the sample data in the wedding config and set `previewMode` to `false` when those details are confirmed. Import the GitHub repository in Vercel with the Next.js preset and use its HTTPS URL.
@@ -36,4 +36,5 @@ For a local Firebase integration test, use a `demo-` project ID and the emulator
 
 - [Reference observations and capture details](docs/reference-analysis.md)
 - [Asset provenance and ImageGen prompts](docs/asset-inventory.md)
+- [Anthurium update and visual comparisons](docs/floral-update.md)
 # OmarAndReem

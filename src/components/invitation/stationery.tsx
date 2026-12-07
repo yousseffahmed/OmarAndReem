@@ -11,17 +11,21 @@ export function Sprig({ className }: { className?: string }) {
 }
 
 export function Rule({ small = false }: { small?: boolean }) {
-  return <div className={`botanical-rule${small ? " botanical-rule--small" : ""}`} aria-hidden="true"><Sprig /></div>;
+  return (
+    <div className={`botanical-rule${small ? " botanical-rule--small" : ""}`} aria-hidden="true">
+      <span className="botanical-rule-sprig" />
+    </div>
+  );
 }
 
 export function Flowers({ kind, className }: {
-  kind: "peonies" | "roses" | "sprigs";
+  kind: "upper-left" | "upper-right" | "lower-left" | "lower-right" | "cascade" | "breath-arc" | "breath-branch";
   className: string;
 }) {
   return (
     <div
       className={`flower-decoration ${className}`}
-      style={{ "--flower": `url(/assets/flowers/${kind}.webp)` } as CSSProperties}
+      style={{ "--flower": `url(/assets/flowers/anthurium/${kind}.webp)` } as CSSProperties}
       aria-hidden="true"
     />
   );

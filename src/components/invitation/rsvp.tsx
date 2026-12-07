@@ -22,8 +22,8 @@ export function Rsvp() {
           <p className="script rsvp-signature">{coupleNames}</p>
         </div>
       </Reveal>
-      <Flowers kind="peonies" className="rsvp-flowers-left" />
-      <Flowers kind="roses" className="rsvp-flowers-right" />
+      <Flowers kind="lower-left" className="rsvp-flowers-left" />
+      <Flowers kind="lower-right" className="rsvp-flowers-right" />
     </section>
   );
 }

@@ -6,14 +6,14 @@ import { Flowers, Rule } from "./stationery";
 export function Venue() {
   return (
     <section className="paper-section venue-section" aria-labelledby="venue-heading">
-      <Flowers kind="peonies" className="venue-flowers" />
+      <Flowers kind="cascade" className="venue-flowers" />
       <Reveal className="section-content">
         <h2 id="venue-heading">Where we meet</h2>
         <Rule small />
         <div className="venue-arch">
           <div className="venue-mark" aria-hidden="true">
             <MapPin size={116} strokeWidth={0.7} />
-            <Flowers kind="sprigs" className="venue-pin-sprigs" />
+            <Flowers kind="breath-arc" className="venue-pin-sprigs" />
           </div>
           <h3>{wedding.venueName ?? "Venue to be announced"}</h3>
           {wedding.venueAddress && <p>{wedding.venueAddress}</p>}

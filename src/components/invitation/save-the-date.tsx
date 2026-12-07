@@ -11,7 +11,7 @@ export function SaveTheDate() {
 
   return (
     <section className="paper-section date-section" aria-labelledby="date-heading">
-      <Flowers kind="roses" className="date-flowers" />
+      <Flowers kind="upper-left" className="date-flowers" />
       <Reveal className="section-content">
         <h2 id="date-heading">Save the date</h2>
         <Rule small />

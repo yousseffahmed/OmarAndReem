@@ -95,4 +95,4 @@ export const wedding: WeddingConfig = {
   },
 };
 
-export const coupleNames = `${wedding.brideName} & ${wedding.groomName}`;
+export const coupleNames = `${wedding.groomName} & ${wedding.brideName}`;

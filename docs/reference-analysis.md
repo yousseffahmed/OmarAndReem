@@ -32,4 +32,6 @@ The music control appears at the lower left after opening. Pause and resume were
 
 ## Independent implementation
 
-Reem & Omar uses original floral photography-style artwork, new embossing and ribbon details, a Great Vibes name treatment, and a hand-built wax seal. The floral cover is composed with its largest clusters in the opposite corners. The invitation retains the observed section order, stationery palette, downward envelope exit, timeline, calendar and map actions, dress swatches, RSVP fields and music control. The broader bow, typography, floral placement, map ornament and closing signature give this invitation its own appearance. Actual wedding details beyond the couple’s names are pending.
+This paragraph records the initial invitation design. The [Anthurium update](floral-update.md) documents the subsequent floral artwork.
+
+Omar & Reem uses original floral photography-style artwork, new embossing and ribbon details, a Great Vibes name treatment, and a hand-built wax seal. The floral cover is composed with its largest clusters in the opposite corners. The invitation retains the observed section order, stationery palette, downward envelope exit, timeline, calendar and map actions, dress swatches, RSVP fields and music control. The broader bow, typography, floral placement, map ornament and closing signature give this invitation its own appearance. Actual wedding details beyond the couple’s names are pending.

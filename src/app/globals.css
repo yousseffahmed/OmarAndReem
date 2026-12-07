@@ -10,7 +10,7 @@
   --column: 32.5rem;
   --serif: "Cormorant Garamond Variable", Georgia, serif;
   --script: "Great Vibes", "Times New Roman", cursive;
-  --paper-art: url("/assets/envelope/embossed-paper.webp");
+  --paper-art: url("/assets/envelope/anthurium-embossed-paper.webp");
 }
 
 html { min-width: 18rem; }
@@ -31,9 +31,14 @@ button { cursor: pointer; }
   color: var(--sage);
 }
 .botanical-rule::before, .botanical-rule::after { content: ""; height: 1px; flex: 1; background: currentColor; opacity: .48; }
-.botanical-rule svg { width: 1.35rem; }
+.botanical-rule-sprig {
+  width: 1.35rem;
+  height: .47rem;
+  background: url("/assets/flowers/anthurium/divider.webp") center / contain no-repeat;
+  rotate: -8deg;
+}
 .botanical-rule--small { width: 6.5rem; margin-block: .75rem; }
-.botanical-rule--small svg { width: 1.05rem; }
+.botanical-rule--small .botanical-rule-sprig { width: 1.05rem; height: .36rem; }
 
 .envelope-screen {
   position: fixed;
@@ -55,7 +60,7 @@ button { cursor: pointer; }
 .cover-backdrop {
   position: absolute;
   inset: 0;
-  background: #eee3cb url("/assets/backgrounds/floral-linen.webp") center / cover;
+  background: #eee3cb url("/assets/backgrounds/anthurium-linen.webp") center / cover;
   box-shadow: 0 0 46px #6a60471f;
 }
 .cover-preview {
@@ -260,13 +265,13 @@ button { cursor: pointer; }
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.intro-flowers { width: 70%; top: -2.75rem; right: -15%; rotate: 151deg; }
-.intro-sprigs { width: 49%; bottom: -.85rem; left: -17%; rotate: 38deg; opacity: .78; }
+.intro-flowers { width: 64%; top: -2.1rem; right: -12%; rotate: 9deg; }
+.intro-sprigs { width: 52%; bottom: -.9rem; left: -16%; rotate: 29deg; opacity: .81; }
 .couple-heading { margin: 1.55rem auto .45rem; font-size: clamp(3.25rem, 14.8cqw, 5rem); white-space: nowrap; }
 .intro-date { color: var(--green); font-size: clamp(1.35rem, 6.15cqw, 1.75rem); font-weight: 700; letter-spacing: .07em; }
 
 .date-section { --section-size: 49rem; padding-block: 6rem; }
-.date-flowers { width: 49%; left: -17%; top: -1.65rem; rotate: 40deg; opacity: .88; }
+.date-flowers { width: 51%; left: -14%; top: -1.45rem; rotate: 13deg; opacity: .91; }
 .date-lockup { display: flex; flex-direction: column; align-items: center; color: var(--green); line-height: 1; margin-block: 1.3rem 1.15rem; }
 .date-number { font-size: clamp(5.6rem, 26cqw, 7.5rem); line-height: .8; }
 .date-month { font-size: clamp(2rem, 10.2cqw, 3rem); margin-top: .6rem; }
@@ -313,7 +318,7 @@ button { cursor: pointer; }
 .stationery-link:disabled { opacity: .65; cursor: wait; }
 
 .schedule-section { --section-size: 44rem; }
-.schedule-sprigs { top: 3.5rem; right: -25%; width: 60%; rotate: -32deg; opacity: .46; }
+.schedule-sprigs { top: 2.9rem; right: -20%; width: 52%; rotate: -28deg; opacity: .55; }
 .timeline { max-width: 23rem; margin: 1.65rem auto 0; position: relative; }
 .timeline::before { content: ""; position: absolute; inset-block: .8rem; left: 63%; width: 1px; background: #a7ae93; }
 .timeline li { position: relative; display: grid; grid-template-columns: 63% 37%; align-items: center; min-height: 6.3rem; text-align: start; }
@@ -333,7 +338,7 @@ button { cursor: pointer; }
 .timeline-icon { justify-self: center; color: #687b63; margin-left: .55rem; }
 
 .venue-section { --section-size: 43rem; padding-top: 7rem; }
-.venue-flowers { width: 63%; right: -23%; top: -.6rem; rotate: -19deg; }
+.venue-flowers { width: 40%; aspect-ratio: .9; right: -12%; top: -.9rem; rotate: -14deg; }
 .venue-arch {
   width: min(100%, 19rem);
   margin: .9rem auto 0;
@@ -345,13 +350,13 @@ button { cursor: pointer; }
 }
 .venue-mark { position: relative; width: 9.3rem; height: 8.6rem; margin: 0 auto .65rem; display: grid; place-items: center; color: #74876b; }
 .venue-mark > svg { fill: #aeb9a348; }
-.venue-pin-sprigs { width: 105%; left: 0; bottom: 0; rotate: -16deg; }
+.venue-pin-sprigs { width: 107%; left: -7%; bottom: -.1rem; rotate: -37deg; }
 .venue-arch p { font-size: 1.1rem; letter-spacing: .04em; }
 .venue-arch .stationery-link { margin-top: 1rem; }
 .venue-section .section-italic { margin-top: .75rem; }
 
 .dress-section { --section-size: 42rem; }
-.dress-flowers { width: 49%; left: -18%; top: -1rem; rotate: 15deg; opacity: .9; }
+.dress-flowers { width: 48%; left: -17%; top: -.9rem; rotate: 113deg; opacity: .91; }
 .palette-label { font-size: 1.13rem; }
 .swatches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .72rem; width: min(100%, 21rem); margin: 1.35rem auto; }
 .swatch {
@@ -367,7 +372,7 @@ button { cursor: pointer; }
 .swatch:nth-child(2n) { rotate: 19deg; }
 
 .notes-section { --section-size: 44rem; padding-block: 5rem; }
-.notes-sprigs { width: 54%; left: -23%; top: -.7rem; rotate: 51deg; opacity: .57; }
+.notes-sprigs { width: 52%; left: -18%; top: -.85rem; rotate: 121deg; opacity: .66; }
 .guest-notes { margin: 0 auto; max-width: 20rem; }
 .guest-notes li { padding: .8rem 0; }
 .guest-notes li + li::before { content: "◇"; display: block; color: var(--sage); font-size: 1rem; margin: -.75rem auto .75rem; }
@@ -397,8 +402,8 @@ button { cursor: pointer; }
 .rsvp-confirmation { margin: 1.7rem auto; padding: 1rem; max-width: 19rem; border-block: 1px solid var(--line); color: var(--green); }
 .rsvp-closing { position: relative; margin-top: 2.1rem; white-space: pre-line; }
 .rsvp-signature { font-size: clamp(2.55rem, 9.8cqw, 3.6rem); margin-top: .75rem; }
-.rsvp-flowers-left { width: 56%; left: -18%; bottom: -2%; rotate: 23deg; }
-.rsvp-flowers-right { width: 42%; right: -14%; bottom: -1%; rotate: -38deg; }
+.rsvp-flowers-left { width: 55%; left: -16%; bottom: -2%; rotate: 3deg; }
+.rsvp-flowers-right { width: 46%; right: -15%; bottom: -1%; rotate: -12deg; }
 
 .music-toggle {
   position: fixed;
@@ -425,14 +430,8 @@ button { cursor: pointer; }
   animation: falling linear infinite;
   opacity: 0;
 }
-.petal { border-radius: 68% 32% 62% 38%; background: radial-gradient(ellipse at 32% 26%, #f8ede638, #dfb7aa87); }
-.blossom {
-  background:
-    radial-gradient(circle at 50% 46%, #fffcf5 0 15%, transparent 18%),
-    radial-gradient(circle at 50% 23%, #fffef8 0 17%, transparent 20%),
-    radial-gradient(circle at 77% 52%, #fffef8 0 17%, transparent 20%),
-    radial-gradient(circle at 32% 71%, #fffef8 0 17%, transparent 20%);
-}
+.petal { background: url("/assets/flowers/anthurium/falling-spathe.webp") center / contain no-repeat; }
+.blossom { background: url("/assets/flowers/anthurium/falling-blossom.webp") center / contain no-repeat; }
 @keyframes falling {
   0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
   13%, 82% { opacity: .72; }

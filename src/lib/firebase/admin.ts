@@ -3,8 +3,8 @@ import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 export class FirebaseConfigurationError extends Error {}
 
 export function invitationFirebase() {
-  if (getApps().some(({ name }) => name === "reem-omar-invitation")) {
-    return getApp("reem-omar-invitation");
+  if (getApps().some(({ name }) => name === "omar-reem-invitation")) {
+    return getApp("omar-reem-invitation");
   }
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -13,7 +13,7 @@ export function invitationFirebase() {
 
   if (process.env.FIRESTORE_EMULATOR_HOST) {
     if (!projectId.startsWith("demo-")) throw new FirebaseConfigurationError("Use a demo Firebase project ID for emulator tests.");
-    return initializeApp({ projectId, storageBucket }, "reem-omar-invitation");
+    return initializeApp({ projectId, storageBucket }, "omar-reem-invitation");
   }
 
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -24,5 +24,5 @@ export function invitationFirebase() {
     projectId,
     storageBucket,
     credential: cert({ projectId, clientEmail, privateKey }),
-  }, "reem-omar-invitation");
+  }, "omar-reem-invitation");
 }

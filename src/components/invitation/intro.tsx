@@ -6,8 +6,8 @@ import { Flowers, Rule } from "./stationery";
 export function Intro() {
   return (
     <section className="paper-section intro" aria-labelledby="couple">
-      <Flowers kind="peonies" className="intro-flowers" />
-      <Flowers kind="sprigs" className="intro-sprigs" />
+      <Flowers kind="upper-right" className="intro-flowers" />
+      <Flowers kind="breath-arc" className="intro-sprigs" />
       {wedding.previewMode && <p className="preview-note">Preview · sample wedding details</p>}
       <div className="section-content">
         <Reveal>
