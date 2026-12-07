@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Aref Ruqaa";
+  src: url("/assets/fonts/aref-ruqaa-arabic-400.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Amiri";
+  src: url("/assets/fonts/amiri-arabic-400.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Amiri";
+  src: url("/assets/fonts/amiri-arabic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --ivory: #f7f3e8;
   --linen: #eae5d8;
@@ -63,23 +80,6 @@ button { cursor: pointer; }
   background: #eee3cb url("/assets/backgrounds/anthurium-linen.webp") center / cover;
   box-shadow: 0 0 46px #6a60471f;
 }
-.cover-preview {
-  position: absolute;
-  inset-block-start: max(1rem, env(safe-area-inset-top));
-  left: 50%;
-  translate: -50% 0;
-  width: max-content;
-  max-width: 90%;
-  color: #384133;
-  background: #faf5e8eb;
-  border-block: 1px solid #c7c0a8;
-  padding: .25rem .8rem;
-  font-size: .73rem;
-  font-weight: 700;
-  letter-spacing: .17em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
 .cover-message {
   position: absolute;
   inset-inline: 0;
@@ -95,8 +95,8 @@ button { cursor: pointer; }
   white-space: pre-line;
   text-shadow: 0 1px 2px #fff8e9, 0 0 14px #fff8e9;
 }
-.cover-preview, .cover-message, .cover-instruction { transition: opacity .38s ease; }
-.is-opening .cover-preview, .is-opening .cover-message, .is-opening .cover-instruction { opacity: 0; }
+.cover-message, .cover-instruction { transition: opacity .38s ease; }
+.is-opening .cover-message, .is-opening .cover-instruction { opacity: 0; }
 .is-opening { pointer-events: none; }
 
 .envelope {
@@ -108,7 +108,7 @@ button { cursor: pointer; }
   height: min(46vh, 85cqw);
   height: min(46svh, 85cqw);
 }
-.envelope-base, .envelope-folds, .envelope-flap { position: absolute; inset: 0; }
+.envelope-base, .envelope-folds { position: absolute; inset: 0; }
 .envelope-base {
   border-radius: 2px;
   background: linear-gradient(160deg, #fbf7ed74, #b9a87a2c), var(--paper-art) center / cover, #eee3cd;
@@ -120,20 +120,9 @@ button { cursor: pointer; }
     linear-gradient(29deg, transparent 49.6%, #8b795443 50%, #fff9ec6c 50.35%, transparent 50.75%) bottom left / 50% 72% no-repeat,
     linear-gradient(-29deg, transparent 49.6%, #8b795443 50%, #fff9ec6c 50.35%, transparent 50.75%) bottom right / 50% 72% no-repeat;
 }
-.envelope-flap {
-  height: 71%;
-  filter: drop-shadow(0 2px 2px #695b4377) drop-shadow(0 5px 7px #88795536);
-}
-.envelope-flap > div {
-  height: 100%;
-  clip-path: polygon(0 0, 100% 0, 95% 18%, 58% 91%, 52% 98%, 48% 98%, 42% 91%, 5% 18%);
-  background: linear-gradient(160deg, #fffef15c, #f8f1d63d 55%, #b8a77c39),
-    var(--paper-art) center 40% / 115% auto, #f3eddc;
-  box-shadow: inset 0 2px 3px #fffdf7;
-}
 .envelope-lettering {
   position: absolute;
-  top: 9.5%;
+  top: 13.4%;
   inset-inline: 0;
   padding-inline: .5rem;
 }
@@ -148,16 +137,16 @@ button { cursor: pointer; }
 }
 .envelope-ribbon {
   position: absolute;
-  z-index: 2;
+  z-index: 6;
   inset: 47% -2% auto;
   aspect-ratio: 750 / 407;
-  background: url("/assets/envelope/sage-ribbon.webp") center / contain no-repeat;
+  background: url("/assets/envelope/olive-ribbon.webp") center / contain no-repeat;
   pointer-events: none;
   filter: drop-shadow(0 4px 4px #312d1b3b);
 }
 .wax-seal {
   position: absolute;
-  z-index: 3;
+  z-index: 7;
   top: 59.5%;
   left: 50%;
   translate: -50% -50%;
@@ -254,17 +243,6 @@ button { cursor: pointer; }
   padding-top: max(9.5rem, 38cqw, calc(env(safe-area-inset-top) + 5rem));
   padding-bottom: 4.5rem;
 }
-.preview-note {
-  position: absolute;
-  z-index: 2;
-  top: max(1.1rem, env(safe-area-inset-top));
-  inset-inline-start: 1.15rem;
-  max-width: 55%;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
 .intro-flowers { width: 64%; top: -2.1rem; right: -12%; rotate: 9deg; }
 .intro-sprigs { width: 52%; bottom: -.9rem; left: -16%; rotate: 29deg; opacity: .81; }
 .couple-heading { margin: 1.55rem auto .45rem; font-size: clamp(3.25rem, 14.8cqw, 5rem); white-space: nowrap; }
@@ -317,26 +295,6 @@ button { cursor: pointer; }
 .stationery-link--filled:hover { background: #405738; }
 .stationery-link:disabled { opacity: .65; cursor: wait; }
 
-.schedule-section { --section-size: 44rem; }
-.schedule-sprigs { top: 2.9rem; right: -20%; width: 52%; rotate: -28deg; opacity: .55; }
-.timeline { max-width: 23rem; margin: 1.65rem auto 0; position: relative; }
-.timeline::before { content: ""; position: absolute; inset-block: .8rem; left: 63%; width: 1px; background: #a7ae93; }
-.timeline li { position: relative; display: grid; grid-template-columns: 63% 37%; align-items: center; min-height: 6.3rem; text-align: start; }
-.timeline-detail { display: grid; gap: .08rem; padding-right: 1.6rem; line-height: 1.16; }
-.timeline-detail strong { color: var(--green); font-size: 1.55rem; font-weight: 700; }
-.timeline-detail span { font-size: 1.14rem; }
-.timeline-pearl {
-  position: absolute;
-  top: calc(50% - .5rem);
-  left: calc(63% - .5rem);
-  width: 1rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 29%, #fffdf3 15%, #f1e9d7 53%, #c1b396 100%);
-  box-shadow: 0 2px 5px #70634b42;
-}
-.timeline-icon { justify-self: center; color: #687b63; margin-left: .55rem; }
-
 .venue-section { --section-size: 43rem; padding-top: 7rem; }
 .venue-flowers { width: 40%; aspect-ratio: .9; right: -12%; top: -.9rem; rotate: -14deg; }
 .venue-arch {
@@ -379,7 +337,7 @@ button { cursor: pointer; }
 .guest-notes p { font-size: clamp(1.2rem, 5.2cqw, 1.43rem); line-height: 1.45; }
 
 .rsvp-section { --section-size: 54rem; padding-bottom: max(9rem, calc(env(safe-area-inset-bottom) + 6rem)); }
-.rsvp-form { margin: 1.55rem auto 0; width: min(100%, 20rem); text-align: left; font-size: 1.13rem; }
+.rsvp-form { margin: 1.55rem auto 0; width: min(100%, 20rem); text-align: start; font-size: 1.13rem; }
 .rsvp-form label { font-weight: 650; }
 .rsvp-field { display: block; margin-bottom: .28rem; }
 .rsvp-form input[type="text"], .rsvp-form textarea {
@@ -442,7 +400,6 @@ button { cursor: pointer; }
 @media (max-height: 460px) and (orientation: landscape) {
   .cover-column { max-width: 19rem; }
   .cover-message { font-size: .95rem; bottom: 73.5%; }
-  .cover-preview { top: .3rem; font-size: .60rem; }
   .envelope-names { font-size: 2rem; }
   .envelope-date { font-size: .78rem; }
   .wax-seal { width: 3.35rem; font-size: 1.34rem; }
@@ -452,5 +409,35 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .petals { display: none; }
   .wax-seal::after { animation: none; }
-  .cover-message, .cover-instruction, .cover-preview, .stationery-link { transition: none; }
+  .cover-message, .cover-instruction, .stationery-link { transition: none; }
 }
+
+.multiline-heading { white-space: pre-line; }
+html[lang="ar"] body {
+  font-family: Amiri, var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+html[lang="ar"] .script {
+  font-family: "Aref Ruqaa", Amiri, serif;
+  word-spacing: normal;
+  line-height: 1.45;
+}
+html[lang="ar"] .envelope-names { font-size: clamp(2.6rem, 10.6cqw, 3.6rem); }
+html[lang="ar"] .couple-heading { font-size: clamp(3.1rem, 13.8cqw, 4.4rem); }
+html[lang="ar"] .cover-message { font-size: clamp(1rem, 5.1cqw, 1.32rem); line-height: 1.47; }
+html[lang="ar"] .cover-instruction p { font-size: clamp(1.08rem, 5cqw, 1.4rem); }
+html[lang="ar"] .paper-section h2 { font-size: clamp(1.82rem, 8.1cqw, 2.35rem); line-height: 1.36; }
+html[lang="ar"] .section-italic { font-style: normal; line-height: 1.55; }
+html[lang="ar"] .reading-copy { font-size: clamp(1.13rem, 5.1cqw, 1.4rem); line-height: 1.7; }
+html[lang="ar"] .envelope-date,
+html[lang="ar"] .intro-date,
+html[lang="ar"] .date-year,
+html[lang="ar"] .venue-arch p { letter-spacing: normal; }
+html[lang="ar"] .envelope-date { direction: ltr; }
+html[lang="ar"] .date-lockup { line-height: 1.13; }
+html[lang="ar"] .date-number { font-size: clamp(4.9rem, 23cqw, 6.8rem); line-height: 1; }
+html[lang="ar"] .countdown-unit dd { line-height: 1.25; }
+html[lang="ar"] .rsvp-form input[type="text"],
+html[lang="ar"] .rsvp-form textarea { font: 400 1.1rem/1.6 Amiri, serif; }
+html[lang="ar"] .rsvp-form button svg { transform: scaleX(-1); }

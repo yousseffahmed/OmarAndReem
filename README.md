@@ -11,20 +11,21 @@ npm ci
 npm run dev
 ```
 
-Open [the local invitation](http://localhost:3000). The wedding date, location, schedule, dress code and copy are samples. The demo RSVP validates the form and returns a preview confirmation. The default soundtrack is an original preview track.
+Open [the local invitation](http://localhost:3000). The invitation shows the confirmed date and venue in English and Arabic. RSVP remains in preview mode. The [wedding soundtrack guide](docs/physical-envelope-and-music.md) explains local playback and the dedicated Firebase upload.
 
-All wedding information lives in [src/config/wedding.ts](src/config/wedding.ts). Use explicit timezone offsets in ISO timestamps and keep `weddingTimezone` aligned with the venue. Set both the start and end timestamps to enable the calendar action. If you set an RSVP deadline, its timestamp controls the cutoff and its date is displayed to guests.
+All wedding information lives in [src/config/wedding.ts](src/config/wedding.ts). Use explicit timezone offsets in ISO timestamps and keep `weddingTimezone` aligned with the venue. The calendar action uses the confirmed start time for both fields until an end time is supplied. If you set an RSVP deadline, its timestamp controls the cutoff and its date is displayed to guests.
 
 ## Live setup
 
 1. Create a dedicated Firebase project for Omar & Reem. Enable Firestore and Cloud Storage and deploy this repository’s Firestore and Storage rules to the dedicated project. The rules block direct client access to RSVP records. The Node.js API validates replies and writes them through the Admin SDK to `rsvps/{requestId}`.
 2. Configure the server-only variables from [.env.example](.env.example) in `.env.local` for development or in Vercel for the appropriate deployment environment. Use a service account from the dedicated project with access to write Firestore documents and read the configured media objects.
-3. Upload licensed guest-facing media to an `invitation/` prefix in the dedicated bucket. Set `musicStoragePath` to the desired object, such as `invitation/music/wedding.mp3`. The object needs a Firebase download token, which Firebase provisions for uploads made in its console. The music endpoint redirects the native audio element to the configured object’s download URL.
-4. Replace the sample data in the wedding config and set `previewMode` to `false` when those details are confirmed. Import the GitHub repository in Vercel with the Next.js preset and use its HTTPS URL.
+3. Upload `addash-kan-fi-nass-piano-solo.mp3` to `invitation/music/` in the dedicated bucket. Verify its content type and download token using the [Firebase music setup](docs/physical-envelope-and-music.md#production-upload).
+4. Set `previewMode` to `false` after the dedicated Firebase project is configured and you are ready to accept responses. Import the GitHub repository in Vercel with the Next.js preset and use its HTTPS URL.
 
 ## Verification
 
 ```sh
+npm run lint
 npm run typecheck
 npm run build
 npm start
@@ -37,4 +38,6 @@ For a local Firebase integration test, use a `demo-` project ID and the emulator
 - [Reference observations and capture details](docs/reference-analysis.md)
 - [Asset provenance and ImageGen prompts](docs/asset-inventory.md)
 - [Anthurium update and visual comparisons](docs/floral-update.md)
-# OmarAndReem
+- [Wedding details and bilingual customization](docs/wedding-and-languages.md)
+- [Cinematic invitation motion and tuning](docs/cinematic-motion.md)
+- [Physical envelope, floral accents and official music](docs/physical-envelope-and-music.md)

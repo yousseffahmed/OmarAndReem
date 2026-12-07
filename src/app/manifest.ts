@@ -1,13 +1,19 @@
 import type { MetadataRoute } from "next";
-import { coupleNames } from "@/config/wedding";
+import { weddingNames } from "@/config/wedding";
 
-export default function manifest(): MetadataRoute.Manifest {
+import { getRequestLanguage } from "@/i18n/server-language";
+import { messages } from "@/i18n/messages";
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const language = await getRequestLanguage();
+  const names = weddingNames(language);
+  const t = messages[language];
   return {
     id: "/",
-    name: `${coupleNames} · Wedding Invitation`,
-    short_name: coupleNames,
-    description: "Open your wedding invitation.",
-    lang: "en",
+    name: `${names} · ${t.title}`,
+    short_name: names,
+    description: t.openDescription,
+    lang: language,
     start_url: "/",
     scope: "/",
     display: "standalone",

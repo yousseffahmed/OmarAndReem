@@ -1,14 +1,18 @@
 "use client";
 
 import { Send } from "lucide-react";
+import { useLanguage } from "@/i18n/language-provider";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { rsvpLimits, type RsvpReply } from "@/lib/rsvp";
+
+import type { ReplyError } from "@/i18n/messages";
 
 type SubmitState = "ready" | "sending" | "preview" | "saved";
 
 export function RsvpForm() {
+  const { t } = useLanguage();
   const [state, setState] = useState<SubmitState>("ready");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ReplyError | null>(null);
   const pending = useRef<RsvpReply | null>(null);
   const submitting = useRef(false);
   const confirmation = useRef<HTMLParagraphElement>(null);
@@ -26,7 +30,7 @@ export function RsvpForm() {
     const message = String(fields.get("message") ?? "").trim();
 
     if (!name || !attendance) {
-      setError("Please enter your full name and choose a reply.");
+      setError("invalid");
       return;
     }
 
@@ -37,7 +41,7 @@ export function RsvpForm() {
 
     submitting.current = true;
     setState("sending");
-    setError("");
+    setError(null);
 
     try {
       const response = await fetch("/api/rsvp", {
@@ -48,13 +52,13 @@ export function RsvpForm() {
       });
       const result = await response.json();
       if (!response.ok) {
-        setError(result.error ?? "Your reply couldn’t be sent. Please try again.");
+        setError(Object.hasOwn(t.errors, result.code) ? result.code : "network");
         setState("ready");
         return;
       }
       setState(result.preview ? "preview" : "saved");
     } catch {
-      setError("Your reply couldn’t be sent. Check your connection and try again.");
+      setError("network");
       setState("ready");
     } finally {
       submitting.current = false;
@@ -64,26 +68,26 @@ export function RsvpForm() {
   if (state === "preview" || state === "saved") {
     return (
       <p className="rsvp-confirmation" role="status" ref={confirmation} tabIndex={-1}>
-        {state === "preview" ? "Preview reply complete. Sample replies aren’t saved." : "Your reply has been received. Thank you!"}
+        {state === "preview" ? t.preview : t.saved}
       </p>
     );
   }
 
   return (
-    <form className="rsvp-form" onSubmit={submit} aria-busy={state === "sending"}>
+    <form className="rsvp-form" onSubmit={submit} noValidate aria-busy={state === "sending"}>
       <fieldset disabled={state === "sending"}>
-        <label className="rsvp-field" htmlFor="guest-name">Full name</label>
-        <input id="guest-name" name="name" type="text" autoComplete="name" maxLength={rsvpLimits.name} required />
+        <label className="rsvp-field" htmlFor="guest-name">{t.fullName}</label>
+        <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />
         <fieldset className="rsvp-choices">
-          <legend className="sr-only">Attendance</legend>
-          <label><input type="radio" name="attendance" value="yes" required /> Joyfully accept</label>
-          <label><input type="radio" name="attendance" value="no" required /> Regretfully decline</label>
+          <legend className="sr-only">{t.attendance}</legend>
+          <label><input type="radio" name="attendance" value="yes" required /> {t.accept}</label>
+          <label><input type="radio" name="attendance" value="no" required /> {t.decline}</label>
         </fieldset>
-        <label className="rsvp-field" htmlFor="guest-note">A note for the couple <span className="font-normal">(optional)</span></label>
-        <textarea id="guest-note" name="message" rows={3} maxLength={rsvpLimits.message} />
-        {error && <p className="rsvp-feedback" role="alert">{error}</p>}
+        <label className="rsvp-field" htmlFor="guest-note">{t.note} <span className="font-normal">{t.optional}</span></label>
+        <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} />
+        {error && <p className="rsvp-feedback" role="alert">{t.errors[error]}</p>}
         <button type="submit" className="stationery-link stationery-link--filled">
-          <Send size={16} aria-hidden="true" /> {state === "sending" ? "Sending reply…" : "Send reply"}
+          <Send size={16} aria-hidden="true" /> {state === "sending" ? t.sending : t.send}
         </button>
       </fieldset>
     </form>

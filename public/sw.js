@@ -1,7 +1,10 @@
-const CACHE = "omar-reem-v3";
+const CACHE = "omar-reem-v6";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
+  "/assets/fonts/aref-ruqaa-arabic-400.woff2",
+  "/assets/fonts/amiri-arabic-400.woff2",
+  "/assets/fonts/amiri-arabic-700.woff2",
   "/icons/invitation.svg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -9,7 +12,7 @@ const ASSETS = [
   "/icons/apple-touch-icon.png",
   "/assets/backgrounds/anthurium-linen.webp",
   "/assets/envelope/anthurium-embossed-paper.webp",
-  "/assets/envelope/sage-ribbon.webp",
+  "/assets/envelope/olive-ribbon.webp",
   "/assets/flowers/anthurium/upper-left.webp",
   "/assets/flowers/anthurium/upper-right.webp",
   "/assets/flowers/anthurium/lower-left.webp",
@@ -50,17 +53,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || request.headers.has("range")) return;
 
-  if (request.mode === "navigate" && url.pathname === "/") {
+  if ((request.mode === "navigate" && url.pathname === "/") || url.pathname === "/manifest.webmanifest") {
     event.respondWith((async () => {
       try {
         const page = await fetch(request);
         if (page.ok) {
           const cache = await caches.open(CACHE);
-          await cache.put("/", page.clone());
+          await cache.put(url.pathname, page.clone());
         }
         return page;
       } catch {
-        return (await caches.match("/")) ?? Response.error();
+        return (await caches.match(url.pathname)) ?? Response.error();
       }
     })());
     return;

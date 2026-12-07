@@ -1,0 +1,132 @@
+/* All these layers share the stationery's original coordinate system. */
+.envelope-back, .envelope-lining, .envelope-pocket, .envelope-pocket-paper {
+  position: absolute;
+  inset: 0;
+}
+
+.envelope-back { z-index: 0; transform-origin: 50% 80%; }
+.envelope-pocket { z-index: 3; transform-origin: 50% 80%; }
+.envelope-lining {
+  inset: 1px 3px 2px;
+  border-radius: 2px;
+  border: 1px solid #a58f67;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, #4f402466, #a88a5350 21%, #6e563a88 54%, #4e3e2e),
+    var(--paper-art) center / cover;
+  box-shadow: inset 0 4px 7px #523c236e, inset 0 -10px 15px #3423166b;
+}
+
+.envelope-pocket-paper {
+  border: 1px solid #d0c5ad;
+  border-radius: 2px;
+  clip-path: polygon(0 23%, 13% 28%, 42% 47%, 50% 49%, 58% 47%, 87% 28%, 100% 23%, 100% 100%, 0 100%);
+  background: linear-gradient(158deg, #fbf7ed74, #b9a87a2c), var(--paper-art) center / cover, #eee3cd;
+  box-shadow: inset 0 -1px 2px #fffdf6;
+  filter: drop-shadow(0 -1px 1px #594f3433);
+}
+
+.envelope-pocket .envelope-folds {
+  clip-path: polygon(0 23%, 13% 28%, 42% 47%, 50% 49%, 58% 47%, 87% 28%, 100% 23%, 100% 100%, 0 100%);
+}
+
+.envelope-hinge {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 71%;
+  /* A distant perspective keeps the near edge believable on short screens. */
+  perspective: 1250px;
+  perspective-origin: 50% 4%;
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.envelope-flap-face {
+  --flap-outline: polygon(0 0, 100% 0, 95% 18%, 58% 91%, 52% 98%, 48% 98%, 42% 91%, 5% 18%);
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.envelope-flap-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--flap-outline);
+  background: linear-gradient(160deg, #fffef15c, #f8f1d63d 55%, #b8a77c39),
+    var(--paper-art) center 40% / 115% auto, #f3eddc;
+  box-shadow: inset 0 2px 3px #fffdf7;
+}
+
+.envelope-flap-face--front { filter: drop-shadow(0 2px 2px #695b4377) drop-shadow(0 5px 7px #88795536); }
+.envelope-flap-face--back { transform: rotateY(180deg); }
+.envelope-flap-face--back::before {
+  background:
+    linear-gradient(180deg, #4b3c244c, #e8dbb75e 15%, #f8efdb8c 54%, #f6edd0),
+    var(--paper-art) center 40% / 115% auto;
+  box-shadow: inset 0 2px 4px #71573b70;
+}
+
+.envelope-card-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(-100vmax -30vmax 0);
+  pointer-events: none;
+}
+
+.extracted-card {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  width: 80%;
+  height: 74%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  visibility: hidden;
+  border: 1px solid #c1af8f;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #faf7ebd6, #fcf8efc9), var(--paper-art) center / cover, #f6edda;
+  box-shadow: 0 2px 3px #4a3d2660, 0 11px 23px -7px #48341d65;
+  pointer-events: none;
+}
+
+.extracted-card::before {
+  content: "";
+  position: absolute;
+  inset: .48rem;
+  border: 1px solid #ab99563e;
+  box-shadow: inset 0 0 0 2px #fffaf17a;
+}
+
+.card-floral {
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1.53;
+  background: center / contain no-repeat;
+}
+.card-floral--upper { top: -.7rem; right: -9%; background-image: url("/assets/flowers/anthurium/upper-right.webp"); }
+.card-floral--lower { bottom: -.85rem; left: -9%; background-image: url("/assets/flowers/anthurium/breath-arc.webp"); rotate: 21deg; }
+.card-lettering {
+  z-index: 1;
+  width: 90%;
+  color: var(--green);
+  font-size: clamp(.8rem, 3.65cqw, 1.18rem);
+  font-weight: 650;
+  line-height: 1.32;
+}
+.card-names { font-size: clamp(2rem, 9.65cqw, 3.4rem); margin: .52rem 0 .3rem; }
+.card-lettering .botanical-rule { margin-block: .5rem .55rem; }
+.is-opening .wax-seal { scale: none; }
+
+html[lang="ar"] .card-lettering { line-height: 1.6; }
+html[lang="ar"] .card-names { font-size: clamp(1.95rem, 9.3cqw, 3.35rem); }

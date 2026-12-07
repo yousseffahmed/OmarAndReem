@@ -1,18 +1,22 @@
-import { wedding } from "@/config/wedding";
-import { Reveal } from "./reveal";
+"use client";
+
+import { useLanguage } from "@/i18n/language-provider";
+import { AnimatedSection } from "./animation/animated-section";
 import { Flowers, Rule } from "./stationery";
 
 export function GuestNotes() {
+  const { t } = useLanguage();
   return (
-    <section className="paper-section notes-section" aria-labelledby="notes-heading">
+    <AnimatedSection className="notes-section" labelledBy="notes-heading">
       <Flowers kind="breath-branch" className="notes-sprigs" />
-      <Reveal className="section-content">
-        <h2 id="notes-heading">With love,<br />to our dear guests</h2>
+      <Flowers kind="lower-right" className="notes-edge-flowers" />
+      <div className="section-content">
+        <h2 data-enter="heading" id="notes-heading" className="multiline-heading">{t.notesHeading}</h2>
         <Rule />
         <ul className="guest-notes">
-          {wedding.guestNotes.map((note) => <li key={note}><p>{note}</p></li>)}
+          {t.guestNotes.map((note, index) => <li key={index} data-enter="copy" data-step={Math.min(index + 1, 4)}><p>{note}</p></li>)}
         </ul>
-      </Reveal>
-    </section>
+      </div>
+    </AnimatedSection>
   );
 }

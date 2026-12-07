@@ -1,29 +1,33 @@
-import { coupleNames, wedding } from "@/config/wedding";
+"use client";
+
+import { weddingNames, wedding } from "@/config/wedding";
 import { formatWeddingDate } from "@/lib/wedding-date";
-import { Reveal } from "./reveal";
+import { useLanguage } from "@/i18n/language-provider";
+import { AnimatedSection, ChapterEnding } from "./animation/animated-section";
 import { RsvpForm } from "./rsvp-form";
 import { Flowers, Rule } from "./stationery";
 
 export function Rsvp() {
-  const { rsvpDeadline, contactInformation, closingMessage } = wedding;
+  const { language, t } = useLanguage();
+  const { rsvpDeadline, contactInformation } = wedding;
   return (
-    <section className="paper-section rsvp-section" aria-labelledby="rsvp-heading">
-      <Reveal className="section-content">
-        <h2 id="rsvp-heading">Will you celebrate<br />with us?</h2>
+    <AnimatedSection className="rsvp-section" labelledBy="rsvp-heading">
+      <div className="section-content">
+        <h2 data-enter="heading" id="rsvp-heading" className="multiline-heading">{t.rsvpHeading}</h2>
         <Rule small />
-        <p className="reading-copy">{rsvpDeadline
-          ? `Kindly reply by ${formatWeddingDate(rsvpDeadline, { dateStyle: "long" })}.`
-          : "Kindly let us know at your earliest convenience."}</p>
-        <RsvpForm />
-        {contactInformation && <p className="reading-copy mt-5">{contactInformation}</p>}
-        <div className="rsvp-closing">
+        <p className="reading-copy" data-enter="copy" data-step="1">{rsvpDeadline
+          ? `${t.rsvpBy} ${formatWeddingDate(language, rsvpDeadline, { dateStyle: "long" })}.`
+          : t.rsvpPrompt}</p>
+        <div data-enter="form" data-step="1"><RsvpForm /></div>
+        {contactInformation && <p className="reading-copy mt-5">{contactInformation[language]}</p>}
+        <ChapterEnding>
           <Rule />
-          <p className="reading-copy">{closingMessage}</p>
-          <p className="script rsvp-signature">{coupleNames}</p>
-        </div>
-      </Reveal>
+          <p className="reading-copy">{t.closingMessage}</p>
+          <p className="script rsvp-signature">{weddingNames(language)}</p>
+        </ChapterEnding>
+      </div>
       <Flowers kind="lower-left" className="rsvp-flowers-left" />
       <Flowers kind="lower-right" className="rsvp-flowers-right" />
-    </section>
+    </AnimatedSection>
   );
 }

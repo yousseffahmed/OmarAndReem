@@ -13,15 +13,16 @@ The Anthurium artwork was created with built-in ImageGen using the attached flor
 | `public/assets/flowers/anthurium/cascade.webp` | Vertical floral trail for the venue edge. Alpha WebP from the detail sheet. | Generated for this project. |
 | `public/assets/flowers/anthurium/breath-arc.webp`, `breath-branch.webp`, `divider.webp` | Photo cutouts of baby's breath for section edges, the map-pin accent, and small dividers. The divider is a reduced export of the arc. | Generated for this project. |
 | `public/assets/flowers/anthurium/falling-spathe.webp`, `falling-blossom.webp` | Pink Anthurium and ivory flower sprites for the existing falling-flower animation. Alpha WebP from the detail sheet. | Generated for this project. |
-| `public/assets/envelope/sage-ribbon.webp` | Original ImageGen ribbon layer, cropped from the initial transparent asset sheet. | Generated for this project. |
-| `public/assets/music/preview-piano.mp3` | Original 28-second piano-style study, rendered locally with additive synthesis and encoded as MP3. | Original project audio. |
+| `public/assets/envelope/olive-ribbon.webp` | Olive silk ribbon recolored with the brief’s tonal samples. The canvas wind uses this same WebP as the static fallback. | Generated for this project. |
+| `public/audio/addash-kan-fi-nass-piano-solo.mp3` | Byte-identical local copy of the user-provided 159.15-second recording. The production object is `invitation/music/addash-kan-fi-nass-piano-solo.mp3` in the dedicated Firebase bucket. | Supplied for the wedding invitation. The original and local copy are excluded from Git. |
 | `public/icons/invitation.svg` and `public/icons/*.png` | Original stationery icon and its 180, 192 and 512 px PNGs for PWA installs. | Original project vector and raster exports. |
 | `src/components/invitation/stationery.tsx` and `src/app/globals.css` | Seal ornament, stationery details, silk swatches and animated flower placement. | Original project markup and styles. |
 | `@fontsource-variable/cormorant-garamond` | Locally bundled Cormorant Garamond for headings and reading text. | SIL Open Font License 1.1, included in the dependency. |
 | `@fontsource/great-vibes` | Locally bundled Great Vibes for names and signature. | SIL Open Font License 1.1, included in the dependency. |
+| `public/assets/fonts/` | Aref Ruqaa 400 for Arabic names. Amiri 400 and 700 for Arabic headings, copy and controls. Arabic-subset WOFF2 from Fontsource. | SIL Open Font License 1.1, included alongside the fonts. |
 | `lucide-react` | Line icons for timeline, calendar, map, reply and audio controls. | ISC and MIT, included in the dependency. |
 
-The former peony, rose, sprig, flat-lay and embossed-paper images are superseded by the Anthurium set. The service worker precaches the new paths in `omar-reem-v3`. The optimized cover and embossed art are preloaded on the closed screen.
+The former peony, rose, sprig, flat-lay and embossed-paper images are superseded by the Anthurium set. The service worker precaches the new paths in `omar-reem-v6`. The optimized cover and embossed art are preloaded on the closed screen.
 
 ## ImageGen prompts
 

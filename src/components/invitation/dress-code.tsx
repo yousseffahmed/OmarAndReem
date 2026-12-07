@@ -1,32 +1,38 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import { wedding } from "@/config/wedding";
-import { Reveal } from "./reveal";
+import { useLanguage } from "@/i18n/language-provider";
+import { AnimatedSection } from "./animation/animated-section";
 import { Flowers, Rule } from "./stationery";
 
 export function DressCode() {
+  const { t } = useLanguage();
   return (
-    <section className="paper-section dress-section" aria-labelledby="dress-heading">
+    <AnimatedSection className="dress-section" labelledBy="dress-heading">
       <Flowers kind="lower-right" className="dress-flowers" />
-      <Reveal className="section-content">
-        <h2 id="dress-heading">Dress code</h2>
+      <Flowers kind="breath-arc" className="dress-edge-sprig" />
+      <div className="section-content">
+        <h2 data-enter="heading" id="dress-heading">{t.dressHeading}</h2>
         <Rule small />
-        <h3>{wedding.dressCode ?? "Dress code to be announced"}</h3>
+        <h3 data-enter="copy" data-step="1">{t.dressCode}</h3>
         {!!wedding.dressCodeColors.length && (
           <>
-            <p className="palette-label">{wedding.dressCodeColors.map(({ name }) => name).join(" · ")}</p>
-            <ul className="swatches" aria-label="Dress code colours">
-              {wedding.dressCodeColors.map(({ name, hex }) => (
+            <p data-enter="copy" data-step="1" className="palette-label">{wedding.dressCodeColors.map(({ name }) => t.colours[name]).join(" · ")}</p>
+            <ul className="swatches" aria-label={t.palette}>
+              {wedding.dressCodeColors.map(({ name, hex }, index) => (
                 <li
                   key={name}
                   className="swatch"
+                  data-enter="swatch" data-step={Math.min(index + 2, 4)}
                   style={{ "--swatch": hex } as CSSProperties}
-                ><span className="sr-only">{name}</span></li>
+                ><span className="sr-only">{t.colours[name]}</span></li>
               ))}
             </ul>
           </>
         )}
-        {wedding.dressCodeMessage && <><Rule small /><p className="reading-copy">{wedding.dressCodeMessage}</p></>}
-      </Reveal>
-    </section>
+        <Rule small /><p data-enter="copy" data-step="4" className="reading-copy">{t.dressMessage}</p>
+      </div>
+    </AnimatedSection>
   );
 }
