@@ -1,6 +1,5 @@
 .thank-you-page {
-  --thank-you-color: rgb(var(--invitation-beige));
-  background: var(--thank-you-color);
+
   isolation: isolate;
   min-block-size: 100svh;
 }
@@ -17,9 +16,6 @@
   text-align: center;
   padding: max(5.6rem, calc(env(safe-area-inset-top) + 4rem)) clamp(1.5rem, 5.5vw, 3.4rem)
     max(4rem, calc(env(safe-area-inset-bottom) + 3rem));
-  background:
-    linear-gradient(rgb(var(--invitation-beige) / .92), rgb(var(--invitation-beige) / .92)),
-    var(--paper-art) center / 39rem auto;
 }
 
 .thank-you-content { position: relative; z-index: 1; min-width: 0; width: min(100%, 30rem); }
@@ -49,6 +45,7 @@
 .thank-you-note { font-style: italic; }
 .thank-you-signoff { margin-block: 1.15rem .75rem; }
 .thank-you-signature { font-size: clamp(2.1rem, 10vw, 3.3rem); }
+.thank-you-monogram { margin: .22rem auto .24rem; opacity: .86; }
 .thank-you-status {
   color: var(--green);
   border-block-start: 1px solid #958e6b;

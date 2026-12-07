@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { createContext, type RefObject } from "react";
 import { weddingNames } from "@/config/wedding";
 import { useLanguage } from "@/i18n/language-provider";
@@ -37,6 +38,7 @@ export function ThankYouCard({ receipt, heading, onBack }: {
             <p>{t.loveSignOff}</p>
             <p className="script thank-you-signature">{weddingNames(language)}</p>
           </div>
+          <Image className="thank-you-monogram" src="/icons/or-monogram.svg" alt="" width={31} height={31} />
           <p className="thank-you-status" role="status">{message.status}</p>
           <button type="button" className="thank-you-return" onClick={onBack}>{t.backToInvitation}</button>
         </div>

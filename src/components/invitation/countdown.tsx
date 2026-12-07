@@ -1,21 +1,39 @@
 "use client";
 
 import { useLanguage } from "@/i18n/language-provider";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { locales } from "@/i18n/language";
 
 export function Countdown({ date }: { date: string }) {
   const { language, t } = useLanguage();
-  const numbers = new Intl.NumberFormat(locales[language], { minimumIntegerDigits: 2, useGrouping: false });
+  const numbers = useMemo(() => new Intl.NumberFormat(locales[language], { minimumIntegerDigits: 2, useGrouping: false }), [language]);
   const [seconds, setSeconds] = useState<number | null>(null);
+  const display = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const end = new Date(date).getTime();
     const update = () => setSeconds(Math.max(0, Math.floor((end - Date.now()) / 1000)));
-    update();
-    const interval = window.setInterval(update, 1000);
-    return () => window.clearInterval(interval);
+    let visible = true;
+    let interval: number | undefined;
+    const schedule = () => {
+      window.clearInterval(interval);
+      if (!visible || document.hidden) return;
+      update();
+      if (Date.now() < end) interval = window.setInterval(update, 1000);
+    };
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    if (display.current) observer?.observe(display.current);
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", schedule);
+      window.clearInterval(interval);
+    };
   }, [date]);
 
   const amounts = seconds === null ? null : [
@@ -26,12 +44,17 @@ export function Countdown({ date }: { date: string }) {
   ];
 
   return (
-    <div className="countdown">
+    <div className="countdown" ref={display}>
       <p className="countdown-caption" data-enter="copy" data-step="2">{seconds === 0 ? t.arrived : t.countdown}</p>
-      <dl className="countdown-grid">
+      <dl className="countdown-grid" aria-label={t.countdown}>
         {t.countdownUnits.map((label, index) => {
           const amount = amounts ? numbers.format(amounts[index]) : "–";
-          return <div className="countdown-unit" data-enter="tile" data-step={Math.min(index + 2, 4)} key={index}><dt>{label}</dt><dd>{amount}</dd></div>;
+          return (
+            <div className="countdown-unit" key={index}>
+              <dt>{label}</dt>
+              <dd><span key={amount} className="countdown-digit">{amount}</span></dd>
+            </div>
+          );
         })}
       </dl>
     </div>

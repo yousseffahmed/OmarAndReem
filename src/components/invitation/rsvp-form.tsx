@@ -1,6 +1,6 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { Heart, Mail, Sprout } from "lucide-react";
 import { useLanguage } from "@/i18n/language-provider";
 import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { rsvpLimits, type RsvpReply, type RsvpStatus } from "@/lib/rsvp";
@@ -188,14 +188,23 @@ export function RsvpForm() {
         <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />
         <fieldset className="rsvp-choices">
           <legend className="rsvp-field">{t.attendance}</legend>
-          <label><input type="radio" name="attendance" value="yes" required /> {t.accept}</label>
-          <label><input type="radio" name="attendance" value="no" required /> {t.decline}</label>
+          <div className="guestbook-options">
+            {[{ value: "yes", title: t.accept, line: t.acceptDetail, Icon: Heart },
+              { value: "no", title: t.decline, line: t.declineDetail, Icon: Sprout }].map(({ value, title, line, Icon }) => (
+              <label className="guestbook-option" key={value}>
+                <input type="radio" name="attendance" value={value} required />
+                <Icon className="guestbook-option-icon" size={17} strokeWidth={1.3} aria-hidden="true" />
+                <span className="guestbook-option-title">{title}</span>
+                <span className="guestbook-option-detail">{line}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
         <label className="rsvp-field" htmlFor="guest-note">{t.note} <span className="font-normal">{t.optional}</span></label>
         <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} placeholder={t.notePlaceholder} />
         {feedback}
-        <button type="submit" className="stationery-link stationery-link--filled">
-          <Send className="rsvp-send-icon" size={16} aria-hidden="true" /> {sending ? t.sending : t.send}
+        <button type="submit" className="guestbook-send">
+          <Mail className="rsvp-send-icon" size={18} aria-hidden="true" /> {sending ? t.sending : t.send}
         </button>
       </fieldset>
     </form>

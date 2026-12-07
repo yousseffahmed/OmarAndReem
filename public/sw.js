@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v10";
+const CACHE = "omar-reem-v11";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -6,6 +6,7 @@ const ASSETS = [
   "/assets/fonts/amiri-arabic-400.woff2",
   "/assets/fonts/amiri-arabic-700.woff2",
   "/icons/invitation.svg",
+  "/icons/or-monogram.svg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable.png",

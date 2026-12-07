@@ -21,8 +21,8 @@ html:has(.invitation-frame[data-language-transition]) {
 }
 
 .language-toggle {
-  --language-cell: 2.72rem;
-  --language-divider-width: .68rem;
+  --language-cell: 2.15rem;
+  --language-divider-width: .48rem;
   position: fixed;
   z-index: 20;
   top: max(.65rem, env(safe-area-inset-top));
@@ -30,12 +30,12 @@ html:has(.invitation-frame[data-language-transition]) {
   display: grid;
   grid-template-columns: var(--language-cell) var(--language-divider-width) var(--language-cell);
   align-items: stretch;
-  min-height: 2.78rem;
+  min-height: var(--touch-size);
   padding: .13rem;
   isolation: isolate;
   border: 1px solid #c6c3ad;
   border-radius: 1.5rem;
-  background: #faf7eef5;
+  background: #f7eddbf5;
   box-shadow: 0 3px 12px #51452c15;
   color: #635d45;
   font: 650 .98rem/1 var(--serif);
@@ -54,7 +54,7 @@ html:has(.invitation-frame[data-language-transition]) {
   inset: .13rem auto .13rem .13rem;
   width: var(--language-cell);
   border-radius: 1.35rem;
-  background: #e9e6d5;
+  background: #e5dfc4;
   box-shadow: inset 0 0 0 1px #a5925b27;
   transition: transform 410ms cubic-bezier(.22,.72,.26,1);
 }
@@ -172,7 +172,7 @@ html:has(.invitation-frame[data-language-transition]) {
   opacity: 1;
 }
 
-.door-medallion svg { width: 61%; }
+.door-medallion img { width: 61%; }
 
 .language-doors[data-stage="closing"] .stationery-door--left {
   animation: door-left-close var(--door-close) var(--door-ease-close) both;
@@ -219,35 +219,8 @@ html[data-tab-hidden] .petals > i,
 html[data-tab-hidden] .wax-seal::after,
 .invitation-frame[data-language-transition="covered"] .petals > i { animation-play-state: paused; }
 
-.paper-section {
-  min-height: max(var(--section-size, 0px), 100svh);
-  scroll-snap-align: start;
-  --chapter-ease: cubic-bezier(.22,.61,.36,1);
-}
-
-.paper-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 48% 44%, #fffaf178, #fffaf100 73%);
-  pointer-events: none;
-}
-
-.paper-section + .paper-section::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: 1;
-  inset: 0 12% auto;
-  height: .75rem;
-  background:
-    linear-gradient(90deg, transparent, #9a896a56 50%, transparent) center top / 100% 1px no-repeat,
-    radial-gradient(ellipse at 50% 0, #846d4635, transparent 72%) center top / 94% .7rem no-repeat;
-}
-
-.intro { --section-size: 46rem; }
-.date-section { --section-size: 46rem; }
-.notes-section { --section-size: 39rem; }
+/* Only chapters that fit a viewport become proximity snap points. */
+.paper-section[data-snap="true"] { scroll-snap-align: start; }
 
 .paper-section [data-step="1"] { --entry-delay: var(--chapter-stagger); }
 .paper-section [data-step="2"] { --entry-delay: calc(2 * var(--chapter-stagger)); }
@@ -255,14 +228,10 @@ html[data-tab-hidden] .wax-seal::after,
 .paper-section [data-step="4"] { --entry-delay: calc(4 * var(--chapter-stagger)); }
 
 .intro-flowers, .rsvp-flowers-right { --flower-in: 21px; }
-.date-flowers, .notes-sprigs, .intro-sprigs, .rsvp-flowers-left { --flower-in: -21px; }
+.date-flowers, .intro-sprigs, .rsvp-flowers-left { --flower-in: -21px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .paper-section[data-entry="waiting"] > .flower-decoration { opacity: .24; }
-  .paper-section[data-entry="waiting"] [data-enter] { opacity: 0; }
-  .paper-section[data-entry="waiting"] [data-enter="form"] { opacity: .45; }
 
-  .paper-section[data-entry="entered"]::before { animation: paper-lift 520ms ease-out backwards; }
   .paper-section[data-entry="entered"] > .flower-decoration {
     animation: floral-arrive var(--chapter-duration) var(--chapter-ease) 45ms backwards;
   }
@@ -272,13 +241,10 @@ html[data-tab-hidden] .wax-seal::after,
   .paper-section[data-entry="entered"] :is([data-enter="heading"], [data-enter="names"]) {
     animation-name: ink-reveal;
   }
+  .intro[data-entry="entered"] [data-enter="names"] { animation: none; }
   .paper-section[data-entry="entered"] [data-enter="heading"] { --entry-delay: calc(.8 * var(--chapter-stagger)); }
   .paper-section[data-entry="entered"] [data-enter="names"] { --entry-delay: var(--chapter-stagger); }
   .paper-section[data-entry="entered"] [data-enter="date"] { animation-name: date-arrive; }
-  .paper-section[data-entry="entered"] [data-enter="tile"] {
-    animation-name: detail-arrive;
-    animation-duration: calc(var(--chapter-duration) - 110ms);
-  }
   .paper-section[data-entry="entered"] [data-enter="form"] { animation-name: form-arrive; }
   .rsvp-section [data-ending="waiting"],
   .rsvp-section:has([data-ending="waiting"]) > .flower-decoration { opacity: 0; animation: none; }
@@ -292,7 +258,6 @@ html[data-tab-hidden] .wax-seal::after,
   }
 }
 
-@keyframes paper-lift { from { opacity: .16; } to { opacity: 1; } }
 @keyframes floral-arrive { from { opacity: .24; transform: translate3d(var(--flower-in, 0), -9px, 0); } }
 @keyframes text-arrive { from { opacity: 0; transform: translateY(17px); } }
 @keyframes ink-reveal {
@@ -300,7 +265,6 @@ html[data-tab-hidden] .wax-seal::after,
   to { opacity: 1; transform: translateY(0); clip-path: inset(-16% -12% -20%); }
 }
 @keyframes date-arrive { from { opacity: .12; transform: translateY(23px) scale(.98); } }
-@keyframes detail-arrive { from { opacity: 0; transform: translateY(13px) scale(.96); } }
 @keyframes form-arrive { from { opacity: .45; transform: translateY(10px); } }
 @keyframes closing-arrive { from { opacity: .32; transform: translateY(12px); } }
 
@@ -331,12 +295,3 @@ html[data-tab-hidden] .wax-seal::after,
   .envelope-ribbon canvas { display: none; }
   .envelope-ribbon[data-wind="ready"] { background-image: url("/assets/envelope/olive-ribbon.webp"); }
 }
-
-/* Keep the new stems on the paper's edges and outside the reading column. */
-.intro-flowers { width: 68%; right: -14%; }
-.intro-sprigs { width: 55%; }
-.date-flowers { width: 54%; left: -16%; }
-.date-edge-sprig { width: 31%; right: -14%; bottom: .4rem; rotate: 147deg; opacity: .64; --flower-in: 14px; }
-.notes-edge-flowers { width: 34%; right: -18%; bottom: .5rem; rotate: -11deg; opacity: .82; --flower-in: 17px; }
-.rsvp-flowers-left { width: 59%; left: -19%; }
-.rsvp-flowers-right { width: 49%; right: -17%; }

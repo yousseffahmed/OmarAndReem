@@ -1,15 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="paper" x2="1" y2="1">
-      <stop stop-color="#f9f3e4"/>
-      <stop offset="1" stop-color="#dcd1b6"/>
-    </linearGradient>
-  </defs>
-  <path fill="#485d46" d="M0 0h512v512H0z"/>
-  <circle cx="256" cy="256" r="168" fill="url(#paper)" stroke="#c5b58b" stroke-width="4"/>
-  <circle cx="256" cy="256" r="153" fill="none" stroke="#aa9b78" stroke-width="2"/>
-  <path d="M135 202h242v119H135z" fill="#f5edda" stroke="#7d8564" stroke-width="5" stroke-linejoin="round"/>
-  <path d="m135 204 121 77 121-77m-241 116 79-67m161 67-79-67" fill="none" stroke="#7d8564" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="256" cy="279" r="30" fill="#78876c" stroke="#e9dfc1" stroke-width="4"/>
-  <path d="M245 282c0-7 7-8 11-3 4-5 11-4 11 3 0 6-7 10-11 13-4-3-11-7-11-13z" fill="#f9f2dc" transform="translate(0 -5)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><radialGradient id="paper"><stop stop-color="#faf2dc"/><stop offset="1" stop-color="#efe3cc"/></radialGradient></defs><rect width="128" height="128" fill="url(#paper)"/><circle cx="64" cy="64" r="43" fill="none" stroke="#9a8967" stroke-width=".75"/><circle cx="64" cy="64" r="40" fill="none" stroke="#b7a789" stroke-width=".4"/><g transform="translate(28 25) scale(.75)" fill="none"><g stroke="#3d5036" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 84C30 82 19 77 12 67m36 17c18-2 29-7 36-17M14 70c3-2 7-2 10 0m-6 6c4-1 7 0 9 3m55-9c-3-2-7-2-10 0m6 6c-4-1-7 0-9 3" stroke-width="1.5"/>
+    <path d="M52 24c-4-10-19-9-27 1-10 12-12 29-5 37 7 7 21 2 31-10 9-11 12-25 5-29-5-3-13 5-18 13" stroke-width="3.2"/>
+    <path d="M40 67c8-13 14-28 20-40 5-10 16-12 20-5 4 9-7 18-20 20 8 1 12 5 14 14 2 8 6 10 11 6M52 23c-3 3-4 5-5 10" stroke-width="3"/>
+    <path d="M47 85c1-3 3-3 4 0-1 3-3 3-4 0Z" fill="#3d5036" stroke-width="1"/>
+  </g></g></svg>

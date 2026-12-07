@@ -27,6 +27,7 @@ export function Envelope({ opening, covered, onOpen, onFinish }: {
     <div ref={screen} className={`envelope-screen${opening ? " is-opening" : ""}`} aria-label={t.envelope}>
       <div className="cover-column">
         <div className="cover-backdrop" data-envelope-layer="backdrop" />
+        <div className="envelope-handoff-paper" data-envelope-layer="handoff" aria-hidden="true" />
         <p className="cover-message">{t.coverMessage}</p>
         <div className="envelope" data-envelope-layer="shell">
           <div className="envelope-back" data-envelope-layer="back" aria-hidden="true">

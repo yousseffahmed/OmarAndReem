@@ -130,3 +130,10 @@
 
 html[lang="ar"] .card-lettering { line-height: 1.6; }
 html[lang="ar"] .card-names { font-size: clamp(1.95rem, 9.3cqw, 3.35rem); }
+.envelope-handoff-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(var(--paper-wash), var(--paper-wash)), var(--paper-art) center / cover, var(--paper-color);
+}

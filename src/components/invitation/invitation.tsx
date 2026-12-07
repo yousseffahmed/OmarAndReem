@@ -1,7 +1,7 @@
 "use client";
 
 import { domAnimation, LazyMotion } from "motion/react";
-import { AudioLines, VolumeX } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
 import type { RsvpReceipt } from "@/lib/rsvp";
@@ -16,9 +16,8 @@ import { RsvpConfirmation, ThankYouCard } from "./rsvp-confirmation";
 type Phase = "closed" | "opening" | "open";
 
 const petals = [
-  [8, 15, 12, -3], [73, 24, 17, -8], [38, 9, 14, -6], [88, 12, 19, -15],
-  [23, 5, 16, -9], [56, 11, 20, -5], [92, 16, 15, -4], [64, 8, 16, -11],
-  [14, 9, 20, -15], [46, 8, 16, -2], [81, 10, 19, -1], [33, 9, 17, -12],
+  [2, 13, 22, -4], [7, 9, 25, -10], [12, 11, 29, -14], [17, 8, 24, -6],
+  [81, 9, 28, -20], [88, 11, 24, -12], [94, 14, 27, -5], [97, 8, 31, -16],
 ];
 
 export function Invitation({ children, musicSource }: { children: ReactNode; musicSource: string | null }) {
@@ -154,9 +153,14 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
                 aria-label={playing ? t.pauseMusic : t.playMusic}
                 data-audio-issue={issue ?? undefined}
                 title={issue && issue !== "blocked" ? t.musicUnavailable : undefined}
+                data-playing={playing}
                 onClick={toggleMusic}
               >
-                {playing ? <AudioLines size={21} /> : <VolumeX size={20} />}
+                <span className="vinyl-record" aria-hidden="true">
+                  <span className="vinyl-label">
+                    <Image src="/icons/or-monogram.svg" alt="" width={16} height={16} />
+                  </span>
+                </span>
               </button>}
             </>
           )}

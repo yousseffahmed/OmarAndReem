@@ -43,12 +43,28 @@ export function AnimatedSection({ className, labelledBy, children }: {
   children: ReactNode;
 }) {
   const { element, entry } = useChapterEntry<HTMLElement>();
+  const [snap, setSnap] = useState(false);
+  useEffect(() => {
+    const chapter = element.current;
+    if (!chapter || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      setSnap(chapter.offsetHeight > 0 && chapter.offsetHeight <= window.innerHeight + 1);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(chapter);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [element]);
   return (
     <section
       ref={element}
       className={`paper-section ${className}`}
       aria-labelledby={labelledBy}
       data-entry={entry}
+      data-snap={snap}
       style={style}
     >
       {children}

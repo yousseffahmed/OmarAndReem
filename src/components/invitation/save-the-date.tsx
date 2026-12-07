@@ -18,21 +18,30 @@ export function SaveTheDate() {
       <Flowers kind="upper-left" className="date-flowers" />
       <Flowers kind="breath-branch" className="date-edge-sprig" />
       <div className="section-content">
-        <h2 data-enter="heading" id="date-heading">{t.saveDate}</h2>
+        <h2 className="script" data-enter="heading" id="date-heading">{t.saveDate}</h2>
         <Rule small />
         {weddingDate ? (
           <>
             <time data-enter="date" data-step="1" className="date-lockup" dateTime={weddingDate}>
-              <span className="date-number">{formatWeddingDate(language, weddingDate, { day: "numeric" })}</span>
-              <span className="date-month">{formatWeddingDate(language, weddingDate, { month: "long" })}</span>
-              <span className="date-year">{formatWeddingDate(language, weddingDate, { year: "numeric" })}</span>
+              <span className="paper-eyebrow date-weekday">{formatWeddingDate(language, weddingDate, { weekday: "long" })}</span>
+              <span className="date-imprint">
+                <span className="date-number">{formatWeddingDate(language, weddingDate, { day: "numeric" })}</span>
+                <span className="date-month-year">
+                  <span className="date-month">{formatWeddingDate(language, weddingDate, { month: "long" })}</span>
+                  <span className="date-year">{formatWeddingDate(language, weddingDate, { year: "numeric" })}</span>
+                </span>
+              </span>
             </time>
             <p data-enter="copy" data-step="2" className="event-time">{t.eventTime} {weddingTime(language, weddingDate)}</p>
-            <Rule />
             <Countdown date={weddingDate} />
-            {calendar && <a data-enter="copy" data-step="4" className="stationery-link" href={calendar} target="_blank" rel="noreferrer">
-              <CalendarDays size={17} aria-hidden="true" /> {t.addCalendar}
-            </a>}
+            <div className="date-links" data-enter="copy" data-step="3">
+              <a className="paper-link" href={`/calendar?lang=${language}`} download="omar-and-reem.ics">
+                <CalendarDays size={15} aria-hidden="true" /> <span>{t.addCalendar}</span>
+              </a>
+              {calendar && <a className="paper-link date-google" href={calendar} target="_blank" rel="noreferrer">
+                <span>{t.googleCalendar}</span>
+              </a>}
+            </div>
           </>
         ) : <p className="reading-copy">{t.datePending}</p>}
       </div>

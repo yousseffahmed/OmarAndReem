@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { paperColor } from "@/config/stationery";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
@@ -29,19 +31,24 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: "/manifest.webmanifest",
     icons: { icon: "/icons/invitation.svg", apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: names, statusBarStyle: "default" },
+    openGraph: {
+      title: `${names} · ${t.title}`,
+      description,
+      images: [{ url: "https://omar-reem-invitation.vercel.app/icons/share-card.webp", width: 1200, height: 630, alt: `${names} · ${t.title}` }],
+    },
     robots: { index: false, follow: false },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#eae5d8",
+  themeColor: paperColor,
   viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const language = await getRequestLanguage();
   return (
-    <html lang={language} dir={direction(language)}>
+    <html lang={language} dir={direction(language)} style={{ "--paper-color": paperColor } as CSSProperties}>
       <body>
         <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
         <PwaRegistration />

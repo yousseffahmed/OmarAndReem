@@ -50,6 +50,7 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
       const tucked = height * .375;
       const present = Math.round((root.clientHeight * .36) - inset - height * .46);
       const card = layer("card");
+      const paper = layer("handoff");
       const intro = root.parentElement?.querySelector<HTMLElement>(".intro .section-content");
       const finalNames = intro?.querySelector<HTMLElement>(".couple-heading");
       const cardNames = card.querySelector<HTMLElement>(".card-names")!;
@@ -57,17 +58,33 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
         const bounds = node.getBoundingClientRect();
         return bounds.top + bounds.height / 2;
       };
-      const handoffScale = finalNames ? Math.min(1.55, Math.max(1.26,
+      const handoffScale = finalNames ? Math.min(1.8, Math.max(1.2,
         parseFloat(getComputedStyle(finalNames).fontSize) / parseFloat(getComputedStyle(cardNames).fontSize),
       )) : 1.32;
       const handoffY = finalNames ? centerY(finalNames) - centerY(card) -
         (centerY(cardNames) - centerY(card)) * handoffScale : present + 16;
       const cardTransform = (y: number, scale: number, tilt: number) =>
         `perspective(950px) translate3d(0, ${y}px, 0) scale(${scale}) rotateX(${tilt}deg)`;
+      const sheet = paper.getBoundingClientRect();
+      const printed = card.getBoundingClientRect();
+      const scaleUp = .06;
+      const cardEdges = [
+        printed.top + present - printed.height * scaleUp - sheet.top,
+        sheet.right - printed.right - printed.width * scaleUp,
+        sheet.bottom - printed.bottom - present - printed.height * scaleUp,
+        printed.left - printed.width * scaleUp - sheet.left,
+      ].map(value => `${Math.max(0, value)}px`).join(" ");
+      const cardMask = `inset(${cardEdges} round 2px)`;
 
       clock.current = animate(layer("backdrop"), [
-        [0, { opacity: 1 }], [timing.dissolve, { opacity: 1, easing: "ease-in-out" }],
+        [0, { opacity: 1 }], [timing.dissolve - 40, { opacity: 1, easing: "ease-in-out" }],
         [duration, { opacity: 0 }],
+      ]);
+      animate(paper, [
+        [0, { clipPath: cardMask, opacity: 0 }],
+        [timing.dissolve, { clipPath: cardMask, opacity: 0, easing: settle }],
+        [duration - 190, { clipPath: "inset(0 round 0)", opacity: .82, easing: "ease-out" }],
+        [duration, { clipPath: "inset(0 round 0)", opacity: 0 }],
       ]);
 
       animate(layer("seal"), [
@@ -110,17 +127,26 @@ export function useEnvelopeOpening(opening: boolean, onFinish: () => void) {
         [timing.cardStart, { transform: cardStart, opacity: 1, easing: "cubic-bezier(.26,.64,.32,1)" }],
         [timing.cardClear, { transform: cardClear, opacity: 1, easing: settle }],
         [timing.cardPresented, { transform: cardPresent, opacity: 1 }],
-        [timing.dissolve, { transform: cardPresent, opacity: 1, easing: "ease-in-out" }],
+        [timing.dissolve, { transform: cardPresent, opacity: 1, easing: settle }],
+        [duration - 145, { transform: cardTransform(handoffY, handoffScale, 0), opacity: .56 }],
         [duration, { transform: cardTransform(handoffY, handoffScale, 0), opacity: 0 }],
       ]);
-      animate(card.querySelector<HTMLElement>(".card-lettering")!, [
-        [0, { opacity: 1 }], [timing.cardPresented + 30, { opacity: 1, easing: "ease-in-out" }],
-        [timing.revealText, { opacity: 0 }],
-      ]);
+      for (const line of card.querySelectorAll<HTMLElement>(".card-lettering > :not(.card-names)")) {
+        animate(line, [[0, { opacity: 1 }], [timing.dissolve, { opacity: 1 }], [timing.revealText, { opacity: 0 }]]);
+      }
       if (intro) animate(intro, [
-        [0, { opacity: 0 }], [timing.revealText, { opacity: 0, easing: "ease-out" }],
+        [0, { opacity: 0 }], [timing.revealText, { opacity: 0, easing: settle }],
         [duration, { opacity: 1 }],
       ]);
+      if (finalNames) {
+        const inkStart = getComputedStyle(finalNames).direction === "rtl"
+          ? "inset(-22% -12% -40% 95%)" : "inset(-22% 95% -40% -12%)";
+        animate(finalNames, [
+          [0, { clipPath: inkStart }],
+          [timing.revealText, { clipPath: inkStart, easing: settle }],
+          [duration, { clipPath: "inset(-22% -12% -40% -12%)" }],
+        ]);
+      }
 
       const paperLayers = ["back", "hinge", "pocket"];
       for (const name of paperLayers) {

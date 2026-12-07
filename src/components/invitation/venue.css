@@ -91,22 +91,31 @@
   min-width: 0;
 }
 
+.venue-landscape::after {
+  content: "";
+  position: absolute;
+  inset: auto 6% -2px;
+  height: 9%;
+  pointer-events: none;
+  background: linear-gradient(transparent, #efe3cc55);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 77%);
+}
 .venue-landscape img {
   display: block;
   height: auto;
 }
 
 .venue-architecture {
-  width: 109%;
+  width: 112%;
   max-width: none;
-  margin-left: -4%;
+  margin-left: -5%;
 }
 
 .venue-foreground {
   position: absolute;
-  bottom: 1%;
+  bottom: .35%;
   left: -3%;
-  width: 48%;
+  width: 51%;
 }
 
 html[lang="ar"] .venue-section .venue-copy h2 {
@@ -120,10 +129,6 @@ html[lang="ar"] .venue-margin-sprig {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .venue-section[data-entry="waiting"] :is(.venue-margin-sprig, .venue-architecture, .venue-foreground) {
-    opacity: 0;
-  }
-
   .venue-section[data-entry="entered"] .venue-margin-sprig {
     animation: venue-botanical 720ms ease-out both;
   }

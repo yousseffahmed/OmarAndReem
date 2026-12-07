@@ -27,8 +27,8 @@ export const animation = {
     cardClear: 2540,
     cardPresented: 3070,
     dissolve: 3100,
-    revealText: 3320,
-    finish: 3650,
+    revealText: 3370,
+    finish: 3820,
     reduced: 220,
   },
   ribbon: {
