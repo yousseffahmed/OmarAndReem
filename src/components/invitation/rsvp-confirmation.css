@@ -1,0 +1,104 @@
+.thank-you-page {
+  --thank-you-color: rgb(var(--invitation-beige));
+  background: var(--thank-you-color);
+  isolation: isolate;
+  min-block-size: 100svh;
+}
+
+.thank-you-paper {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  overflow: clip;
+  place-items: center;
+  margin-inline: auto;
+  width: min(100%, 37rem);
+  min-block-size: 100svh;
+  text-align: center;
+  padding: max(5.6rem, calc(env(safe-area-inset-top) + 4rem)) clamp(1.5rem, 5.5vw, 3.4rem)
+    max(4rem, calc(env(safe-area-inset-bottom) + 3rem));
+  background:
+    linear-gradient(rgb(var(--invitation-beige) / .92), rgb(var(--invitation-beige) / .92)),
+    var(--paper-art) center / 39rem auto;
+}
+
+.thank-you-content { position: relative; z-index: 1; min-width: 0; width: min(100%, 30rem); }
+.thank-you-flowers-top { width: min(49%, 16rem); top: -1.9rem; right: -2.6rem; rotate: 7deg; }
+.thank-you-flowers-bottom { width: min(47%, 15rem); bottom: -1.65rem; left: -2.75rem; rotate: -9deg; }
+.thank-you-eyebrow {
+  font-size: .99rem;
+  font-weight: 700;
+  letter-spacing: .115em;
+  color: var(--green);
+}
+
+.thank-you-content h1 {
+  color: var(--green);
+  margin: .7rem 0 .4rem;
+  font-size: clamp(2.35rem, 8vw, 3.8rem);
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.thank-you-content h1:focus { outline: none; }
+.thank-you-content h1[data-long-name] bdi { font-size: .73em; }
+.thank-you-content h1 span { display: block; font-size: .53em; font-weight: 550; }
+.thank-you-content h1 bdi { display: block; overflow-wrap: anywhere; text-wrap: balance; }
+.thank-you-message { margin-inline: auto; max-width: 25rem; font-size: clamp(1.13rem, 4.75vw, 1.38rem); line-height: 1.35; }
+.thank-you-message > p + p { margin-block-start: .55rem; }
+.thank-you-note { font-style: italic; }
+.thank-you-signoff { margin-block: 1.15rem .75rem; }
+.thank-you-signature { font-size: clamp(2.1rem, 10vw, 3.3rem); }
+.thank-you-status {
+  color: var(--green);
+  border-block-start: 1px solid #958e6b;
+  padding-block-start: .45rem;
+  width: fit-content;
+  margin-inline: auto;
+  font-size: 1.03rem;
+  font-weight: 700;
+}
+
+.thank-you-return {
+  color: var(--green);
+  text-underline-offset: .24em;
+  text-decoration: underline;
+  background: none;
+  min-block-size: 44px;
+  padding: .45rem .8rem;
+  font-size: 1.1rem;
+}
+.thank-you-return:hover { color: #253a2b; }
+
+.rsvp-received { padding-block: .45rem; }
+.rsvp-received h3 { margin-block: .65rem; }
+.rsvp-received p { margin-block: .55rem; }
+.rsvp-received bdi { overflow-wrap: anywhere; }
+
+html[lang="ar"] .thank-you-eyebrow { letter-spacing: normal; }
+html[lang="ar"] .thank-you-content h1 { font-size: clamp(2.05rem, 7.2vw, 3.15rem); }
+html[lang="ar"] .thank-you-message { line-height: 1.55; }
+html[lang="ar"] .thank-you-note { font-style: normal; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .thank-you-paper { animation: thank-you-open 520ms ease-out both; }
+  .thank-you-paper > .flower-decoration { animation: thank-you-open 700ms ease-out 120ms both; }
+  .thank-you-eyebrow { animation: thank-you-rise 420ms ease-out 90ms both; }
+  .thank-you-content h1 { animation: thank-you-ink 650ms cubic-bezier(.22,.61,.36,1) 165ms both; }
+  .thank-you-message > p { animation: thank-you-rise 420ms ease-out both; }
+  .thank-you-message > p:nth-child(1) { animation-delay: 245ms; }
+  .thank-you-message > p:nth-child(2) { animation-delay: 315ms; }
+  .thank-you-message > p:nth-child(3) { animation-delay: 385ms; }
+  .thank-you-message > p:nth-child(4) { animation-delay: 435ms; }
+  .thank-you-signoff { animation: thank-you-rise 470ms ease-out 500ms both; }
+  .thank-you-status { animation: thank-you-rise 450ms ease-out 600ms both; }
+  .rsvp-form[aria-busy="true"] .rsvp-send-icon { animation: rsvp-sending 970ms ease-in-out infinite alternate; }
+}
+
+@keyframes thank-you-open { from { opacity: 0; } }
+@keyframes thank-you-rise { from { opacity: 0; translate: 0 7px; } }
+@keyframes thank-you-ink {
+  from { opacity: 0; clip-path: inset(0 -5% 100%); }
+  to { opacity: 1; clip-path: inset(-5% -5% -5%); }
+}
+@keyframes rsvp-sending { to { opacity: .4; translate: 3px -2px; } }

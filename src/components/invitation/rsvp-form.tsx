@@ -2,29 +2,130 @@
 
 import { Send } from "lucide-react";
 import { useLanguage } from "@/i18n/language-provider";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { rsvpLimits, type RsvpReply } from "@/lib/rsvp";
-
+import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } from "react";
+import { rsvpLimits, type RsvpReply, type RsvpStatus } from "@/lib/rsvp";
 import type { ReplyError } from "@/i18n/messages";
+import { RsvpConfirmation } from "./rsvp-confirmation";
 
-type SubmitState = "ready" | "sending" | "preview" | "saved";
+type FormStatus = RsvpStatus | { state: "checking" | "unavailable" | "preview" };
+type ApiResponse = Partial<RsvpStatus> & {
+  code?: string;
+  preview?: boolean;
+  alreadySubmitted?: boolean;
+  binding?: string;
+};
 
 export function RsvpForm() {
   const { language, t } = useLanguage();
-  const [state, setState] = useState<SubmitState>("ready");
-  const [error, setError] = useState<ReplyError | null>(null);
-  const [locked, setLocked] = useState<RsvpReply | null>(null);
-  const pending = useRef<RsvpReply | null>(null);
-  const submitting = useRef(false);
-  const confirmation = useRef<HTMLParagraphElement>(null);
+  const openCard = useContext(RsvpConfirmation);
+  const [status, setStatus] = useState<FormStatus>({ state: "checking" });
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const attempt = useRef<RsvpReply | null>(null);
+  const invitation = useRef<string | null | undefined>(undefined);
+  const binding = useRef<string | undefined>(undefined);
+  const busy = useRef(false);
+
+  const checkStatus = useCallback(async (signal?: AbortSignal) => {
+    if (invitation.current === undefined) {
+      const url = new URL(location.href);
+      const fragment = new URLSearchParams(url.hash.slice(1));
+      invitation.current = fragment.get("invite") ?? url.searchParams.get("invite");
+      if (invitation.current !== null) {
+        url.searchParams.delete("invite");
+        if (fragment.has("invite")) url.hash = "";
+        history.replaceState(history.state, "", url);
+      }
+    }
+
+    const token = invitation.current;
+    try {
+      const response = await fetch("/api/rsvp", {
+        method: token === null ? "GET" : "PUT",
+        headers: token !== null ? { "Content-Type": "application/json" }
+          : binding.current ? { "X-RSVP-Session": binding.current } : undefined,
+        body: token === null ? undefined : JSON.stringify({ token }),
+        cache: "no-store",
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
+      });
+      const result: ApiResponse = await response.json();
+      if (signal?.aborted) return;
+      if (!response.ok || !result.state) {
+        setError(result.code ?? "unavailable");
+        setStatus({ state: "unavailable" });
+        return;
+      }
+      invitation.current = null;
+      binding.current = result.binding;
+      setError(null);
+      if (result.state === "recorded" && result.receipt) {
+        setStatus({ state: "recorded", receipt: result.receipt });
+        openCard(result.receipt, true);
+      } else {
+        setStatus({ state: result.state === "pending" ? "pending" : "available" });
+      }
+    } catch {
+      if (signal?.aborted) return;
+      setError("network");
+      setStatus({ state: "unavailable" });
+    }
+  }, [openCard]);
 
   useEffect(() => {
-    if (state === "preview" || state === "saved") confirmation.current?.focus();
-  }, [state]);
+    const controller = new AbortController();
+    void checkStatus(controller.signal);
+    const resume = (event: PageTransitionEvent) => {
+      if (!event.persisted || busy.current) return;
+      setStatus({ state: "checking" });
+      void checkStatus(controller.signal);
+    };
+    window.addEventListener("pageshow", resume);
+    return () => {
+      controller.abort();
+      window.removeEventListener("pageshow", resume);
+    };
+  }, [checkStatus]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function send(payload: RsvpReply | { retry: true }) {
+    if (busy.current) return;
+    busy.current = true;
+    setSending(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(binding.current && { "X-RSVP-Session": binding.current }),
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(22000),
+      });
+      const result: ApiResponse = await response.json();
+      if (!response.ok) {
+        setError(result.code ?? "unavailable");
+        if (result.code === "sessionRequired" || result.code === "invalidInvitation") setStatus({ state: "unavailable" });
+        return;
+      }
+      if (result.state === "recorded" && result.receipt) {
+        setStatus({ state: "recorded", receipt: result.receipt });
+        openCard(result.receipt);
+      } else if (result.state === "pending" || result.state === "available") {
+        setStatus({ state: result.state });
+      } else if (result.preview) {
+        setStatus({ state: "preview" });
+      }
+    } catch {
+      setError("network");
+    } finally {
+      busy.current = false;
+      setSending(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (status.state !== "available" || busy.current) return;
     const fields = new FormData(event.currentTarget);
     const name = String(fields.get("name") ?? "").trim();
     const attendance = fields.get("attendance");
@@ -35,61 +136,66 @@ export function RsvpForm() {
       return;
     }
 
-    if (!pending.current || pending.current.name !== name ||
-        pending.current.attending !== (attendance === "yes") || pending.current.message !== message) {
-      pending.current = { requestId: crypto.randomUUID(), name, attending: attendance === "yes", message, language };
+    if (!attempt.current || attempt.current.name !== name ||
+        attempt.current.attending !== (attendance === "yes") || attempt.current.message !== message) {
+      attempt.current = { requestId: crypto.randomUUID(), name, attending: attendance === "yes", message, language };
     }
-
-    submitting.current = true;
-    setState("sending");
-    setError(null);
-
-    try {
-      const response = await fetch("/api/rsvp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pending.current),
-        signal: AbortSignal.timeout(22000),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        if (result.code === "syncPending") setLocked(pending.current);
-        setError(Object.hasOwn(t.errors, result.code) ? result.code : "network");
-        setState("ready");
-        return;
-      }
-      setState(result.preview ? "preview" : "saved");
-    } catch {
-      setError("network");
-      setState("ready");
-    } finally {
-      submitting.current = false;
-    }
+    void send(attempt.current);
   }
 
-  if (state === "preview" || state === "saved") {
+  const feedback = error && <p className="rsvp-feedback" role="alert">
+    {Object.hasOwn(t.errors, error) ? t.errors[error as ReplyError] : t.errors.network}
+  </p>;
+
+  if (status.state === "recorded") {
+    const receipt = status.receipt;
     return (
-      <p className="rsvp-confirmation" role="status" ref={confirmation} tabIndex={-1}>
-        {state === "preview" ? t.preview : t.saved}
-      </p>
+      <div className="rsvp-received">
+        <h3>{t.alreadyHeading}</h3>
+        <p>{t.thankYou} <bdi dir="auto">{receipt.name}</bdi>.</p>
+        <p>{t.alreadyBody} {t.alreadyRecorded}</p>
+        <button type="button" className="thank-you-return rsvp-reopen" onClick={() => openCard(receipt)}>{t.viewThankYou}</button>
+      </div>
+    );
+  }
+
+  if (status.state === "checking" || status.state === "preview") {
+    return <p className="rsvp-confirmation" role="status">{status.state === "checking" ? t.rsvpChecking : t.preview}</p>;
+  }
+
+  if (status.state === "pending" || status.state === "unavailable") {
+    return (
+      <div className="rsvp-received">
+        {status.state === "pending" && <p role="status">{t.rsvpPending}</p>}
+        {feedback}
+        <button
+          type="button"
+          className="thank-you-return"
+          disabled={sending}
+          onClick={() => {
+            if (status.state === "pending") void send({ retry: true });
+            else { setStatus({ state: "checking" }); void checkStatus(); }
+          }}
+        >{sending ? t.sending : t.retry}</button>
+      </div>
     );
   }
 
   return (
-    <form className="rsvp-form" onSubmit={submit} noValidate aria-busy={state === "sending"}>
-      <fieldset disabled={state === "sending"}>
+    <form className="rsvp-form" onSubmit={submit} noValidate aria-busy={sending}>
+      <fieldset disabled={sending}>
         <label className="rsvp-field" htmlFor="guest-name">{t.fullName}</label>
-        <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} readOnly={!!locked} required />
+        <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />
         <fieldset className="rsvp-choices">
           <legend className="rsvp-field">{t.attendance}</legend>
-          <label><input type="radio" name="attendance" value="yes" disabled={locked?.attending === false} required /> {t.accept}</label>
-          <label><input type="radio" name="attendance" value="no" disabled={locked?.attending === true} required /> {t.decline}</label>
+          <label><input type="radio" name="attendance" value="yes" required /> {t.accept}</label>
+          <label><input type="radio" name="attendance" value="no" required /> {t.decline}</label>
         </fieldset>
         <label className="rsvp-field" htmlFor="guest-note">{t.note} <span className="font-normal">{t.optional}</span></label>
-        <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} placeholder={t.notePlaceholder} readOnly={!!locked} />
-        {error && <p className="rsvp-feedback" role="alert">{t.errors[error]}</p>}
+        <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} placeholder={t.notePlaceholder} />
+        {feedback}
         <button type="submit" className="stationery-link stationery-link--filled">
-          <Send size={16} aria-hidden="true" /> {state === "sending" ? t.sending : locked ? t.retry : t.send}
+          <Send className="rsvp-send-icon" size={16} aria-hidden="true" /> {sending ? t.sending : t.send}
         </button>
       </fieldset>
     </form>

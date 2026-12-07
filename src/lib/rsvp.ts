@@ -10,6 +10,16 @@ export type RsvpReply = {
   language: Language;
 };
 
+export type RsvpReceipt = {
+  name: string;
+  attending: boolean;
+  hasMessage: boolean;
+};
+
+export type RsvpStatus =
+  | { state: "available" | "pending" }
+  | { state: "recorded"; receipt: RsvpReceipt };
+
 export function parseRsvp(value: unknown, fallbackLanguage: Language): RsvpReply | null {
   if (!value || typeof value !== "object") return null;
   const { requestId, name, attending, message, language = fallbackLanguage } = value as Record<string, unknown>;

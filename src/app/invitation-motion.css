@@ -1,7 +1,7 @@
 html { scrollbar-gutter: stable; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.invitation-frame[data-phase="open"]:not([data-language-transition])):not(:has(.rsvp-form :focus)) {
+  html:has(.invitation-frame[data-phase="open"]:not([data-language-transition], [data-thank-you])):not(:has(.rsvp-form :focus)) {
     scroll-snap-type: y proximity;
   }
 }

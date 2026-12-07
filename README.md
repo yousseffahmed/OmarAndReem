@@ -42,3 +42,13 @@ For a local Firebase integration test, use a `demo-` project ID and the emulator
 - [Wedding details and bilingual customization](docs/wedding-and-languages.md)
 - [Cinematic invitation motion and tuning](docs/cinematic-motion.md)
 - [Physical envelope, floral accents and official music](docs/physical-envelope-and-music.md)
+
+## One reply and the thank-you card
+
+The public invitation uses a signed, HttpOnly browser session. Firestore atomically creates one reply per session and never rewrites the original guest input. A browser can reopen its card after a reload using that same session. The public link cannot identify a person across browsers or after browser data is cleared, and replies received before the session feature was introduced stay in Sheets and Firestore without a browser link.
+
+For cross-device enforcement, issue each person or household a private link. Pass a JSON array of unique, stable guest references, such as `["guest-032","household-081"]`, and a new output path outside the repository to `node scripts/provision-rsvp-links.mjs`. Use the existing authorized Firebase credentials via Application Default Credentials and set `FIREBASE_PROJECT_ID=omar-and-reem`. The tool generates unguessable links in a private file, writes only hashes of the link tokens to Firestore, and prevents a second issuance for the same reference. Send each link privately to its intended guest. Set `RSVP_REQUIRE_INVITE=1` in production and redeploy only after guests have their links and older replies have been reconciled with those identities. Test links separately. A valid link can reopen its original thank-you card on another device.
+
+To correct a response, an authorized organizer can use the Firestore console and the private Sheet1. Identify the exact reply by its `submissionId` (or the document ID for older replies) and update the matching row and Firestore document while retaining the submission ID and Sheets metadata. For an unsynced response, update the Firestore copy first and let reconciliation write it. Do not create a replacement row or share an invitation token in the sheet.
+
+The card opens only after Sheets confirms the write. A Firestore reply pending synchronization stays locked and guests can retry that original reply. Vercel also runs the authenticated reconciliation job once daily, so recovery does not depend on the guest returning.

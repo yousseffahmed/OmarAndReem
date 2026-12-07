@@ -2,14 +2,16 @@
 
 import { domAnimation, LazyMotion } from "motion/react";
 import { AudioLines, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
+import type { RsvpReceipt } from "@/lib/rsvp";
 import { LanguageToggle } from "./language-toggle";
 import { Envelope } from "./envelope/envelope";
 import { useWeddingAudio } from "./use-wedding-audio";
 import { ChapterSuspended } from "./animation/animated-section";
 import { LanguageDoors } from "./animation/language-doors";
 import { useLanguageTransition } from "./animation/use-language-transition";
+import { RsvpConfirmation, ThankYouCard } from "./rsvp-confirmation";
 
 type Phase = "closed" | "opening" | "open";
 
@@ -24,10 +26,17 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
   const { transition, begin, completeStage } = useLanguageTransition();
   const switching = transition !== null;
   const [phase, setPhase] = useState<Phase>("closed");
+  const [receipt, setReceipt] = useState<RsvpReceipt | null>(null);
+  const [viewingCard, setViewingCard] = useState(false);
   const { audio, playing, issue, playMusic, toggleMusic, onPlaying, onPause, onError } = useWeddingAudio(musicSource);
   const openingStarted = useRef(false);
   const focusedOnOpen = useRef(false);
   const invite = useRef<HTMLElement>(null);
+  const thankYouHeading = useRef<HTMLHeadingElement>(null);
+  const invitationScroll = useRef(0);
+  const returningToInvitation = useRef(false);
+  const pushedCard = useRef(false);
+  const showCard = phase === "open" && viewingCard && receipt !== null;
 
   const finishOpening = useCallback(() => setPhase("open"), []);
 
@@ -38,11 +47,59 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
     setPhase("opening");
   }
 
+  const showThankYou = useCallback((nextReceipt: RsvpReceipt, restore = false) => {
+    setReceipt(nextReceipt);
+    if (restore && location.hash !== "#thank-you") return;
+    if (!restore) {
+      invitationScroll.current = window.scrollY;
+      if (location.hash !== "#thank-you") {
+        history.pushState(history.state, "", "#thank-you");
+        pushedCard.current = true;
+      }
+    }
+    setViewingCard(true);
+  }, []);
+
+  const hideThankYou = useCallback(() => {
+    returningToInvitation.current = true;
+    setViewingCard(false);
+  }, []);
+
+  function backToInvitation() {
+    if (pushedCard.current) {
+      pushedCard.current = false;
+      history.back();
+    } else {
+      history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+      hideThankYou();
+    }
+  }
+
   useEffect(() => {
-    if (phase !== "open" || switching || focusedOnOpen.current) return;
+    function updateCard() {
+      if (location.hash === "#thank-you") setViewingCard(true);
+      else if (viewingCard) hideThankYou();
+    }
+    window.addEventListener("popstate", updateCard);
+    return () => window.removeEventListener("popstate", updateCard);
+  }, [hideThankYou, viewingCard]);
+
+  useLayoutEffect(() => {
+    if (showCard) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      thankYouHeading.current?.focus({ preventScroll: true });
+    } else if (returningToInvitation.current) {
+      returningToInvitation.current = false;
+      window.scrollTo({ top: invitationScroll.current, behavior: "instant" });
+      invite.current?.querySelector<HTMLElement>(".rsvp-reopen")?.focus({ preventScroll: true });
+    }
+  }, [showCard]);
+
+  useEffect(() => {
+    if (phase !== "open" || switching || showCard || focusedOnOpen.current) return;
     focusedOnOpen.current = true;
     (invite.current?.querySelector("h1") ?? invite.current)?.focus({ preventScroll: true });
-  }, [phase, switching]);
+  }, [phase, switching, showCard]);
 
   useEffect(() => {
     const update = () => document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
@@ -56,7 +113,7 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div className="invitation-frame" data-phase={phase} data-language-transition={transition?.stage}>
+      <div className="invitation-frame" data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
         <LanguageToggle target={transition?.target} onSwitch={begin} />
         <div className="invitation-scene" inert={switching}>
           {musicSource && (
@@ -74,20 +131,23 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
             ref={invite}
             className="invitation-paper"
             tabIndex={-1}
-            hidden={phase === "closed"}
-            inert={phase !== "open"}
+            hidden={phase === "closed" || showCard}
+            inert={phase !== "open" || showCard}
           >
-            <ChapterSuspended.Provider value={switching || phase === "closed"}>{children}</ChapterSuspended.Provider>
+            <RsvpConfirmation.Provider value={showThankYou}>
+              <ChapterSuspended.Provider value={switching || phase === "closed" || showCard}>{children}</ChapterSuspended.Provider>
+            </RsvpConfirmation.Provider>
           </main>
+          {showCard && <ThankYouCard receipt={receipt} heading={thankYouHeading} onBack={backToInvitation} />}
           {phase === "open" && (
             <>
-              <div className="petals" aria-hidden="true">
+              {!showCard && <div className="petals" aria-hidden="true">
                 {petals.map(([x, size, duration, delay], index) => (
                   <i key={x} className={index % 3 === 0 ? "petal" : "blossom"} style={{
                     left: `${x}%`, width: size, animationDuration: `${duration}s`, animationDelay: `${delay}s`,
                   }} />
                 ))}
-              </div>
+              </div>}
               {musicSource && <button
                 type="button"
                 className="music-toggle"
