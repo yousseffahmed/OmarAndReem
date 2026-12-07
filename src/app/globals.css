@@ -18,7 +18,8 @@
 }
 
 :root {
-  --invitation-paper-texture: url("/assets/backgrounds/anthurium-linen.webp");
+  --invitation-beige: 239 227 204;
+  --linen: #eae5d8;
   --ink: #333d30;
   --green: #304c3a;
   --sage: #788874;
@@ -29,17 +30,9 @@
   --paper-art: url("/assets/envelope/anthurium-embossed-paper.webp");
 }
 
-html { min-width: 18rem; background: var(--invitation-background); }
+html { min-width: 18rem; }
 html:has(.invitation-frame[data-phase="closed"], .invitation-frame[data-phase="opening"]) { overflow: hidden; }
-body { margin: 0; isolation: isolate; color: var(--ink); font: 500 1.25rem/1.52 var(--serif); }
-body::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: var(--invitation-background) var(--invitation-paper-texture) center / cover;
-}
+body { margin: 0; background: var(--linen); color: var(--ink); font: 500 1.25rem/1.52 var(--serif); }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid #526b52; outline-offset: 5px; }
@@ -84,6 +77,8 @@ button { cursor: pointer; }
 .cover-backdrop {
   position: absolute;
   inset: 0;
+  background: #eee3cb url("/assets/backgrounds/anthurium-linen.webp") center / cover;
+  box-shadow: 0 0 46px #6a60471f;
 }
 .cover-message {
   position: absolute;
@@ -216,6 +211,11 @@ button { cursor: pointer; }
   container-type: inline-size;
   width: min(100%, var(--column));
   margin-inline: auto;
+  background-color: rgb(var(--invitation-beige));
+  --paper-wash: rgb(var(--invitation-beige) / .93);
+  background-image: linear-gradient(var(--paper-wash), var(--paper-wash)), var(--paper-art);
+  background-size: auto, 39rem auto;
+  box-shadow: 0 0 70px #766b4828;
   text-align: center;
   overflow: hidden;
 }
@@ -325,9 +325,6 @@ button { cursor: pointer; }
 .guest-notes p { font-size: clamp(1.2rem, 5.2cqw, 1.43rem); line-height: 1.45; }
 
 .rsvp-section { --section-size: 54rem; padding-bottom: max(9rem, calc(env(safe-area-inset-bottom) + 6rem)); }
-.rsvp-section :is(h2, .reading-copy, .rsvp-field) {
-  text-shadow: 0 1px .12em #fff8e7, 0 0 .48em #fff3dc;
-}
 .rsvp-form { margin: 1.55rem auto 0; width: min(100%, 20rem); text-align: start; font-size: 1.13rem; }
 .rsvp-form label { font-weight: 650; }
 .rsvp-field { display: block; margin-bottom: .28rem; }

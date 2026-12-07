@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import type { CSSProperties } from "react";
 import "@fontsource-variable/cormorant-garamond/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource/great-vibes/latin-400.css";
 import "./globals.css";
 import "./invitation-motion.css";
 import "./physical-envelope.css";
-import { invitationBackground, weddingNames, wedding } from "@/config/wedding";
+import { weddingNames, wedding } from "@/config/wedding";
 import { direction } from "@/i18n/language";
 import { LanguageProvider } from "@/i18n/language-provider";
 import { messages } from "@/i18n/messages";
@@ -35,14 +34,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: invitationBackground,
+  themeColor: "#eae5d8",
   viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const language = await getRequestLanguage();
   return (
-    <html lang={language} dir={direction(language)} style={{ "--invitation-background": invitationBackground } as CSSProperties}>
+    <html lang={language} dir={direction(language)}>
       <body>
         <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
         <PwaRegistration />

@@ -2,8 +2,6 @@ import type { Language } from "@/i18n/language";
 
 export type InvitationSection = "intro" | "date" | "venue" | "notes" | "rsvp";
 
-export const invitationBackground = "#eee3cb";
-
 type Localized = Record<Language, string>;
 
 type WeddingConfig = {
