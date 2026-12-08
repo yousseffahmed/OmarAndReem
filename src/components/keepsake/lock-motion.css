@@ -1,0 +1,135 @@
+.keepsake-viewport-ruler { position: fixed; width: 0; height: 100svh; pointer-events: none; visibility: hidden; }
+.keepsake-keyboard-tail { height: var(--keyboard-tail, 0px); }
+.keepsake-pin-form :is(input,button), .keepsake-pin { scroll-margin-block: var(--chapter-clearance) 1.25rem; }
+.keepsake-lock-medallion { perspective: 420px; }
+.keepsake-shackle { z-index: 1; transform-origin: 77% 100%; }
+.keepsake-lock-body { z-index: 3; }
+.keepsake-lock-pivot {
+  position: absolute;
+  z-index: 2;
+  top: 36.9%;
+  left: 71.8%;
+  width: 10.2%;
+  height: 7%;
+  border-radius: 45% 50% 15% 15%;
+  background: linear-gradient(90deg,#86603b,#e7cc92 37%,#b38b55 68%,#705033);
+  box-shadow: 0 1px 2px #48312060;
+}
+.keepsake-keyhole-light {
+  position: absolute;
+  inset: 55% 30% 7%;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 54%, #ffecbaae, #f5bd5b27 32%, transparent 63%);
+  pointer-events: none;
+}
+.keepsake-lock-heart { z-index: 5; }
+.keepsake-lock-medallion[data-shake] { animation: keepsake-lock-nudge 460ms ease both; }
+@keyframes keepsake-lock-nudge {
+  21% { transform: translateX(2px) rotate(2deg); }
+  49% { transform: translateX(-3px) rotate(-2.6deg); }
+  74% { transform: translateX(1px) rotate(1.2deg); }
+}
+.keepsake-lock[data-unlocking] { z-index: 3; pointer-events: none; }
+.keepsake-lock[data-unlocking] .keepsake-shackle { animation: keeper-shackle 1410ms cubic-bezier(.25,.7,.24,1) both; }
+.keepsake-lock[data-unlocking] .keepsake-keyhole-light { animation: keeper-light 1410ms ease both; }
+.keepsake-lock[data-unlocking] .keepsake-lock-medallion { animation: keeper-release 1490ms ease both; }
+.keepsake-lock[data-unlocking] .keepsake-lock-heart { animation: keeper-heart 600ms 770ms ease-out both; }
+.keepsake-lock[data-unlocking] .keepsake-lock-content { animation: keeper-give-way 1600ms ease both; }
+@keyframes keeper-shackle {
+  0%, 22% { transform: none; }
+  39% { transform: translateY(-12%) rotateY(0); }
+  78%,100% { transform: translateY(-12%) rotateY(-66deg); }
+}
+@keyframes keeper-light {
+  0% { opacity: 0; }
+  20% { opacity: .95; }
+  38% { opacity: .55; }
+  74% { opacity: 1; }
+  100% { opacity: .5; }
+}
+@keyframes keeper-release {
+  0%, 78% { transform: none; }
+  to { transform: translateY(-3px) scale(1.055); }
+}
+@keyframes keeper-heart {
+  0% { opacity: 0; transform: translateY(2px) scale(.6); }
+  28% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-42px) scale(.86); }
+}
+@keyframes keeper-give-way { 0%, 73% { opacity: 1; } 100% { opacity: 0; } }
+
+/* The welcome surface and stationery covers coexist until their common timeline ends. */
+.keepsake-private[data-reveal="active"] {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  visibility: hidden;
+  animation: keeper-page-on 1ms 1390ms forwards;
+}
+@keyframes keeper-page-on { to { visibility: visible; } }
+.keepsake-private[data-reveal] :is(.keepsake-welcome-content, .keepsake-monogram) { animation: none; }
+.keepsake-book-reveal {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+  perspective: 1400px;
+}
+.keepsake-book-cover {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 100% 50%;
+  opacity: 0;
+  animation: keeper-book-leaf 2280ms both;
+  --hinge-direction: 1;
+}
+.keepsake-book-cover--right { transform-origin: 0% 50%; --hinge-direction: -1; }
+.keepsake-book-cover i {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg,#eddbb988,transparent 21%,transparent 86%,#a7865460),
+    url("/assets/envelope/anthurium-embossed-paper.webp") 70% 42% / cover,
+    #e9d8ad;
+  border: 1px solid #ac8a5d;
+  box-shadow: inset 0 0 0 3px #fff8e9a8, inset 0 0 24px #8b713549, 3px 0 25px #4b3b2750;
+}
+.keepsake-book-cover--right i {
+  background-position: center, 26% 50%, center;
+  box-shadow: inset 0 0 0 3px #fff8e9a8, inset 0 0 24px #8b713549, -3px 0 25px #4b3b2750;
+}
+.keepsake-book-cover i::after {
+  content: "";
+  position: absolute;
+  inset: 8% 8% 7%;
+  border: 1px solid #a685556f;
+  border-radius: 47% 47% .25rem .25rem / 20% 20% .25rem .25rem;
+}
+.keepsake-book-cover i:last-child { transform: rotateY(180deg); background: radial-gradient(ellipse at 30% 41%,#ffefd3,#d2b78b); }
+@keyframes keeper-book-leaf {
+  0%, 43% { opacity: 0; transform: translateY(2%) rotateY(0deg); }
+  56% { opacity: 1; transform: none; }
+  62% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.25,.68,.23,1); }
+  87% { opacity: 1; transform: rotateY(calc(var(--hinge-direction) * 86deg)); }
+  100% { opacity: 0; transform: rotateY(calc(var(--hinge-direction) * 97deg)); }
+}
+.keepsake-private[data-reveal="active"] .keepsake-welcome > .flower-decoration { animation: keeper-ink 470ms 1500ms both; }
+.keepsake-private[data-reveal="active"] .keepsake-monogram { animation: keeper-ink 410ms 1510ms both; }
+.keepsake-private[data-reveal="active"] :is(.keepsake-for-you,.keepsake-welcome .keepsake-eyebrow,.keepsake-welcome .keepsake-names) { animation: keeper-ink 430ms 1570ms both; }
+.keepsake-private[data-reveal="active"] .keepsake-loved { animation: keeper-ink 420ms 1660ms both; }
+.keepsake-private[data-reveal="active"] :is(.keepsake-welcome-body, .keepsake-welcome-last, .keepsake-welcome .keepsake-button) { animation: keeper-ink 440ms 1780ms both; }
+@keyframes keeper-ink { from { opacity: 0; translate: 0 .56rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .keepsake-lock[data-unlocking] .keepsake-lock-content { animation: keeper-short-lock 160ms both; }
+  .keepsake-private[data-reveal="active"] { visibility: visible; animation: none; }
+  @keyframes keeper-short-lock { to { opacity: 0; } }
+  .keepsake-lock[data-unlocking] :is(.keepsake-shackle,.keepsake-keyhole-light,.keepsake-lock-heart,.keepsake-lock-medallion),
+  .keepsake-lock-medallion[data-shake], .keepsake-book-cover, .keepsake-private[data-reveal="active"] * { animation: none !important; }
+}

@@ -381,10 +381,32 @@ html[data-tab-hidden] .wax-seal::after,
 }
 
 .couple-heading { touch-action: manipulation; }
-.couple-name-ink[data-discovered] { animation: keepsake-glow 420ms ease both; }
+[data-discovering]:not([data-private-view]) .couple-name-ink { animation: keepsake-glow 400ms ease both; }
 @keyframes keepsake-glow {
   46% { color: #746031; text-shadow: 0 0 .38em #ebc16a9e, 0 0 .84em #d2a64966; }
 }
+.keepsake-discovery-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  color: #987442;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at var(--veil-x) var(--veil-y), #fff2d3 0%, #f5e5c7 40%, var(--paper-color) 82%);
+}
+.keepsake-discovery-veil svg {
+  position: absolute;
+  left: var(--veil-x);
+  top: var(--veil-y);
+  translate: -50% -125%;
+  animation: keepsake-discovery-heart 410ms ease both;
+}
+.keepsake-discovery-veil[data-arrival] svg { display: none; }
+@keyframes keepsake-discovery-heart {
+  0% { opacity: 0; transform: translateY(3px) scale(.65); }
+  42% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .couple-name-ink[data-discovered] { animation: none; }
+  [data-discovering] .couple-name-ink { animation: none; }
+  .keepsake-discovery-veil svg { display: none; }
 }

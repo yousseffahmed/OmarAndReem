@@ -3,7 +3,7 @@
 import { domAnimation, LazyMotion } from "motion/react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
 import type { RsvpReceipt } from "@/lib/rsvp";
 import { KeepsakeNavigation } from "./keepsake-navigation";
@@ -48,15 +48,35 @@ export function Invitation({ children, routeContent, musicSource }: {
   const pushedCard = useRef(false);
   const keepsakeScroll = useRef<number | null>(null);
   const wasPrivate = useRef(false);
+  const [discovery, setDiscovery] = useState<{ x: number; y: number } | null>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  const discoveryArrived = useRef(false);
   const showCard = phase === "open" && !privateView && viewingCard && receipt !== null;
 
   useChapterScroll(frame, invite, phase === "open" && !showCard && !privateView);
 
-  const visitKeepsake = useCallback(() => {
+  const visitKeepsake = useCallback((origin: { x: number; y: number }) => {
     if (keepsakeScroll.current !== null) return;
     keepsakeScroll.current = window.scrollY;
-    router.push("/our-little-secret", { scroll: false });
+    discoveryArrived.current = false;
+    router.prefetch("/our-little-secret");
+    setDiscovery(origin);
   }, [router]);
+
+  useLayoutEffect(() => {
+    if (!discovery || !veil.current) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealing = privateView || discoveryArrived.current;
+    discoveryArrived.current = revealing;
+    const easing = "cubic-bezier(.26,.6,.2,1)";
+    const motion = veil.current.animate(revealing ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }],
+      { duration: reduce ? 65 : revealing ? 410 : 370, fill: "both", easing });
+    void motion.finished.then(() => {
+      if (revealing) setDiscovery(null);
+      else router.push("/our-little-secret", { scroll: false });
+    }).catch(() => {});
+    return () => motion.cancel();
+  }, [discovery, privateView, router]);
 
   const leaveKeepsake = useCallback(() => {
     if (pathname === "/our-little-secret" && keepsakeScroll.current !== null) router.back();
@@ -150,7 +170,7 @@ export function Invitation({ children, routeContent, musicSource }: {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
+      <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-discovering={Boolean(discovery) || undefined} data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
         <span className="chapter-ruler" aria-hidden="true" />
         <header className="invitation-rail">
           <LanguageToggle target={transition?.target} onSwitch={begin} />
@@ -220,6 +240,10 @@ export function Invitation({ children, routeContent, musicSource }: {
             <Envelope opening={phase === "opening"} covered={transition?.stage === "covered"} onOpen={openInvitation} onFinish={finishOpening} />
           )}
         </div>
+        {discovery && <div ref={veil} className="keepsake-discovery-veil" data-arrival={privateView || undefined}
+          style={{ "--veil-x": `${discovery.x}px`, "--veil-y": `${discovery.y}px` } as CSSProperties} aria-hidden="true">
+          <svg width="21" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 20C8 16 3 13 3 8.6A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 9 1.6C21 13 16 16 12 20Z" stroke="currentColor" strokeWidth="1.25" /></svg>
+        </div>}
         {transition && <LanguageDoors stage={transition.stage} reduced={transition.reduced} onFinish={completeStage} />}
       </div>
     </LazyMotion>

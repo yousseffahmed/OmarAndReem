@@ -10,11 +10,9 @@ export type Letter = {
 // The first production deployment with identity-based Firestore records became
 // ready at this instant. Later Sheet rows can only be synchronization copies.
 const firestoreCutover = Date.parse("2026-12-07T20:19:38Z");
-const explicitTestName = /^\s*(?:\[(?:test|testing|dev|اختبار)\]|(?:test|اختبار)\s*:)/iu;
 
-function letter(id: string, from: unknown, message: unknown, time: number, includeTest: boolean): Letter | null {
+function letter(id: string, from: unknown, message: unknown, time: number): Letter | null {
   if (typeof from !== "string" || !from.trim() || typeof message !== "string" || !message.trim()) return null;
-  if (!includeTest && explicitTestName.test(from)) return null;
 
   return {
     id: createHash("sha256").update(`keepsake-letter:${id}`).digest("base64url").slice(0, 24),
@@ -42,7 +40,7 @@ export function assembleKeepsake(
     if (test !== preview) continue;
     const submissionId = typeof data.submissionId === "string" && data.submissionId ? data.submissionId : id;
     const submittedAt = data.submittedAt as { toMillis?: () => number } | undefined;
-    const note = letter(submissionId.toLowerCase(), data.name, data.message, submittedAt?.toMillis?.() ?? NaN, preview);
+    const note = letter(submissionId.toLowerCase(), data.name, data.message, submittedAt?.toMillis?.() ?? NaN);
     if (note) selected.set(note.id, note);
   }
 
@@ -53,7 +51,7 @@ export function assembleKeepsake(
     // production run was in December, when Egypt was on UTC+02:00.
     const submitted = Date.parse(`${date}T${time}+02:00`);
     if (!Number.isFinite(submitted) || submitted >= firestoreCutover) continue;
-    const note = letter(id.toLowerCase(), name, message, submitted, false);
+    const note = letter(id.toLowerCase(), name, message, submitted);
     if (note) selected.set(note.id, note);
   }
   return sortLetters([...selected.values()]);

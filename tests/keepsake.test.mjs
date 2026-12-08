@@ -18,7 +18,7 @@ test("Keeps genuine letters from either attendance choice and preserves plain te
     record({ message: " \n " }),
     record({ message: null }),
     record({ name: "" }),
-    record({ name: "[TEST] Marked fixture" }),
+    record({ name: "[TEST] Marked fixture", isTest: true }),
     record({ isTest: true }),
     record({ fixture: true }),
     record({ deletedAt: new Date() }),
@@ -38,12 +38,13 @@ test("Uses only unmatched older Sheet rows and deduplicates across sources by re
   const removed = randomUUID();
   const older = randomUUID();
   const distinct = randomUUID();
+  const testId = randomUUID();
   const canonical = record({ submissionId: present, message: "authoritative" });
   const deleted = record({ submissionId: removed, deleted: true });
-  const messages = assembleKeepsake([canonical, deleted], [
+  const messages = assembleKeepsake([canonical, deleted, record({ submissionId: testId, isTest: true })], [
     row(present, "mirror"), row(older, "same wish"), row(older, "same wish"), row(distinct, "same wish"),
     row(removed, "deleted"), row(randomUUID(), "modern orphan", "2026-12-08"),
-    row(randomUUID(), "test", undefined, undefined, "[اختبار] نموذج"),
+    row(testId, "test mirror", undefined, undefined, "[اختبار] نموذج"),
   ]);
   assert.deepEqual(messages.map(({ message }) => message).sort(), ["authoritative", "same wish", "same wish"]);
   assert.equal(new Set(messages.map(({ id }) => id)).size, 3);
@@ -54,6 +55,11 @@ test("Authorized preview only uses explicit test records", () => {
     record(), record({ isTest: true, message: "synthetic" }), record({ isTest: true, message: " " }),
   ], [], true);
   assert.deepEqual(preview.map(letter => letter.message), ["synthetic"]);
+});
+
+test("Names and wording do not classify a genuine reply as a test", () => {
+  const candidate = record({ name: "Test: a family nickname", message: "A small test of time" });
+  assert.equal(assembleKeepsake([candidate], [])[0].from, candidate.data.name);
 });
 
 test("Normalizes both Arabic digit sets without losing leading zeros", () => {

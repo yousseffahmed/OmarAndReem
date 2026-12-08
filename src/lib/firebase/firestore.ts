@@ -66,9 +66,8 @@ export async function saveRsvp(reply: RsvpReply, identity: string, networkKey: s
   const submissionId = randomUUID();
 
   return db.runTransaction(async transaction => {
-    if (identity.startsWith("i_") && (await transaction.get(invitationRef(identity))).get("active") !== true) {
-      throw new InvalidInvitationError();
-    }
+    const invite = identity.startsWith("i_") ? await transaction.get(invitationRef(identity)) : null;
+    if (invite && invite.get("active") !== true) throw new InvalidInvitationError();
     const prior = storedRsvp(await transaction.get(record));
     if (prior) return { saved: prior, alreadySubmitted: prior.attemptId !== reply.requestId };
 
@@ -80,6 +79,7 @@ export async function saveRsvp(reply: RsvpReply, identity: string, networkKey: s
     transaction.create(record, {
       name, attending, message, language, submissionId, attemptId: reply.requestId,
       submittedAt: now, sheetStatus: "pending", nextSheetAttemptAt: now,
+      ...(invite?.get("fixture") === true && { isTest: true, submissionSource: "verification-fixture" }),
     });
     return {
       saved: {

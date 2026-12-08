@@ -27,6 +27,8 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(0);
   const field = useRef<HTMLInputElement>(null);
+  const tail = useRef<HTMLDivElement>(null);
+  const stable = useRef<HTMLSpanElement>(null);
   const blocked = now < cooldown;
 
   useEffect(() => {
@@ -37,16 +39,41 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const input = field.current;
+    const reserve = tail.current;
+    const ruler = stable.current;
+    if (!viewport || !input || !reserve || !ruler) return;
+    let base = 0;
+    let width = viewport.width;
+    const measure = () => {
+      if (Math.abs(width - viewport.width) > 80) {
+        base = 0;
+        width = viewport.width;
+      }
+      const gap = Math.max(ruler.offsetHeight, base) - viewport.height;
+      const keyboard = gap > 115 && viewport.scale < 1.02;
+      reserve.style.setProperty("--keyboard-tail", keyboard ? `${Math.round(gap)}px` : "0px");
+      if (!keyboard && document.activeElement !== input) base = 0;
+    };
+    const focus = () => { base = viewport.height; width = viewport.width; measure(); };
+    input.addEventListener("focus", focus);
+    viewport.addEventListener("resize", measure, { passive: true });
+    return () => {
+      input.removeEventListener("focus", focus);
+      viewport.removeEventListener("resize", measure);
+    };
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pin.length !== 6 || busy || opening || blocked || checking || onRetryLock) return;
     const accepted = await onUnlock(pin);
     setPin("");
     setSelection(0);
-    if (!accepted) {
-      setAttempt(value => value + 1);
-      field.current?.focus({ preventScroll: true });
-    }
+    if (!accepted) setAttempt(value => value + 1);
+    else field.current?.blur();
   }
 
   const note = blocked
@@ -56,6 +83,7 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
         : notice === "unavailable" ? copy.unavailable : "";
 
   return (
+    <>
     <section className="keepsake-lock" data-unlocking={opening || undefined} aria-labelledby="keepsake-lock-heading">
       <Flowers kind="upper-right" className="keepsake-flowers-top" />
       <Flowers kind="lower-left" className="keepsake-flowers-bottom" />
@@ -64,7 +92,9 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
         <h1 className="script" id="keepsake-lock-heading">{copy.secret}</h1>
         <div className="keepsake-lock-medallion" key={attempt} data-shake={attempt > 0 || undefined} aria-hidden="true">
           <Image className="keepsake-shackle" src="/assets/keepsake/lock-shackle.webp" width={520} height={245} priority alt="" />
+          <span className="keepsake-lock-pivot" />
           <Image className="keepsake-lock-body" src="/assets/keepsake/lock-body.webp" width={520} height={337} priority alt="" />
+          <span className="keepsake-keyhole-light" />
           <Heart className="keepsake-lock-heart" size={20} fill="currentColor" />
         </div>
         <p className="keepsake-lock-copy">{copy.secretBody}</p>
@@ -104,7 +134,9 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
         </form>
         <button className="keepsake-link keepsake-back" type="button" onClick={onBack}>{t.backToInvitation}</button>
       </div>
-      {opening && <div className="keepsake-pocket" aria-hidden="true"><span /><span /></div>}
     </section>
+    <span className="keepsake-viewport-ruler" ref={stable} aria-hidden="true" />
+    <div className="keepsake-keyboard-tail" ref={tail} aria-hidden="true" />
+    </>
   );
 }

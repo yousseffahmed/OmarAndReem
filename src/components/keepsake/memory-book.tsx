@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/language-provider";
 import { keepsake } from "@/i18n/keepsake";
 import type { Letter } from "@/lib/keepers/letter-data";
@@ -9,6 +9,7 @@ import { KeepsakeNavigation } from "@/components/invitation/keepsake-navigation"
 import { LettersBook } from "./letters-book";
 import { LockScreen, type LockNotice } from "./lock-screen";
 import "./keepsake.css";
+import "./lock-motion.css";
 
 const lockIntent = "omar-reem-keepsake-lock-pending";
 
@@ -31,10 +32,12 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
   const concealed = useRef(false);
   const work = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel>(null);
-  const animation = useRef<number | undefined>(undefined);
+  const curtain = useRef<HTMLDivElement>(null);
+  const revealFinished = useRef(false);
   const submitting = useRef(false);
   const [checking, setChecking] = useState(true);
   const [opening, setOpening] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [expiresAt, setExpiry] = useState(0);
   const [notice, setNotice] = useState<LockNotice>(null);
@@ -47,8 +50,9 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
   const clearPrivate = useCallback((nextNotice: LockNotice = null) => {
     if (privatePage.current) privatePage.current.hidden = true;
     work.current?.abort();
-    window.clearTimeout(animation.current);
+    revealFinished.current = false;
     setOpening(false);
+    setRevealed(false);
     setExpiry(0);
     setLetters(null);
     setLoading(false);
@@ -155,7 +159,25 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
     return () => { messages.close(); channel.current = null; };
   }, [preview, clearPrivate]);
 
-  useEffect(() => () => window.clearTimeout(animation.current), []);
+  useLayoutEffect(() => {
+    const covers = curtain.current;
+    if (!opening || !covers) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // This single viewport curtain owns the handoff into the book.
+    const cue = covers.animate([{ opacity: 1 }, { opacity: 1 }], { duration: reduce ? 160 : 2280 });
+    void cue.finished.then(() => {
+      revealFinished.current = true;
+      setOpening(false);
+    }).catch(() => {});
+    return () => cue.cancel();
+  }, [opening]);
+
+  useLayoutEffect(() => {
+    if (opening || !revealFinished.current) return;
+    revealFinished.current = false;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    privatePage.current?.focus({ preventScroll: true });
+  }, [opening]);
 
   async function unlock(pin: string) {
     if (submitting.current) return false;
@@ -182,15 +204,9 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
       if (!response.ok || typeof result.expiresAt !== "number") throw new Error();
 
       setOpening(true);
+      setRevealed(true);
       setExpiry(result.expiresAt);
       setCooldown(0);
-      animation.current = window.setTimeout(() => {
-        setOpening(false);
-        if (privatePage.current) {
-          privatePage.current.focus({ preventScroll: true });
-          window.scrollTo({ top: 0, behavior: "instant" });
-        }
-      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 1170);
       return true;
     } catch {
       setNotice("unavailable");
@@ -237,11 +253,16 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
         </section>
       )}
       {expiresAt > 0 && (
-        <div className="keepsake-private" ref={privatePage} tabIndex={-1} hidden={opening}>
+        <div className="keepsake-private" ref={privatePage} tabIndex={-1} inert={opening}
+          data-reveal={revealed ? opening ? "active" : "complete" : undefined}>
           <LettersBook letters={letters} failed={failed} loading={loading || (!letters && !failed)} preview={preview} onRefresh={() => void refresh()}
             onLock={() => void lock()} onBack={preview ? () => router.push("/rsvp-testing") : returnToInvitation} />
         </div>
       )}
+      {opening && <div className="keepsake-book-reveal" ref={curtain} aria-hidden="true">
+        <div className="keepsake-book-cover keepsake-book-cover--left"><i /><i /></div>
+        <div className="keepsake-book-cover keepsake-book-cover--right"><i /><i /></div>
+      </div>}
     </main>
   );
 }
