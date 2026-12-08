@@ -129,7 +129,11 @@ export function LetterReader({ selection, letters, markRead, onClose }: {
         ], 1220, 0, "linear");
         part(address, [{ opacity: 1 }, { opacity: 0 }], 130, 365);
         part(seal, [{ transform: "none", opacity: 1 }, { transform: "translate(12px,-14px) rotate(-14deg)", opacity: 0 }], 180, 335);
-        part(flap, [{ transform: folded }, { transform: unfolded }], 270, 475);
+        part(flap, [
+          { transform: folded, zIndex: 4 },
+          { transform: "rotateX(91deg)", zIndex: 4, offset: .58 },
+          { transform: unfolded, zIndex: 1 },
+        ], 270, 475);
         part(slip, [{ transform: pocket }, { transform: extracted }], 355, 630);
         part(reader, arriving, 290, 915);
       } else {
@@ -141,7 +145,11 @@ export function LetterReader({ selection, letters, markRead, onClose }: {
           { opacity: land ? 1 : 0, transform: land ? flip(source, bounds) : "translateY(18px) scale(.9)", offset: 1 },
         ], 890, 0, "linear");
         part(slip, [{ transform: extracted }, { transform: pocket }], 325, 45);
-        part(flap, [{ transform: unfolded }, { transform: folded }], 265, 345);
+        part(flap, [
+          { transform: unfolded, zIndex: 1 },
+          { transform: "rotateX(91deg)", zIndex: 1, offset: .42 },
+          { transform: folded, zIndex: 4 },
+        ], 265, 345);
         part(address, [{ opacity: 0 }, { opacity: 1 }], 130, 500);
         part(seal, [{ transform: "translate(10px,-10px) rotate(-10deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 180, 462);
       }

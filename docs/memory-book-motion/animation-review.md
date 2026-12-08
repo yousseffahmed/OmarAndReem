@@ -19,3 +19,7 @@ Closing reverses extraction and returns the envelope to the measured slot. The b
 PIN verification, session handling, the private message endpoint, and the authorized RSVP testing switch retain their existing configuration. The memory book classifies fixtures by server-side metadata. Ordinary guest names and wording do not determine inclusion. Verified fixture invitation links carry their test marker through the normal RSVP write so a synthetic end-to-end check can exercise Sheets without exposing its letter in the genuine book.
 
 The review includes an English walkthrough, Arabic screenshots, slow clips of the lock and letter openings, clips of turning and folding, and a before-and-after contact sheet. The recordings are silent. Music continuity was verified separately through the existing player.
+
+## Browser verification
+
+Chromium and WebKit passed the seven requested viewport sizes in English and Arabic. The checks included reduced motion, a simulated Visual Viewport keyboard change, reader rotation, long messages and slot restoration. In the 390 × 844 Chromium run, the shelf coordinates held within one CSS pixel through a normal read and fold. A local production build on the development Mac recorded a 16.7 ms median interval and 16.8 ms at the 95th percentile over 520 frames during the reader tests. The trace contained zero long tasks and zero unexpected layout shifts. Native software keyboard behavior and frame pacing on a physical iPhone remain unmeasured.
