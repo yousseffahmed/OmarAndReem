@@ -8,6 +8,9 @@ import {
 import { parseRsvp } from "@/lib/rsvp";
 import { browserIdentity, invitationIdentity, invitationTokenPattern, readRsvpSession, rsvpSessionBinding, setRsvpSession } from "@/lib/rsvp-session";
 
+import { readBoundedJson } from "@/lib/keepers/http";
+import { saveTestRsvp, testerSession, TestingLimitError, TestingUnavailableError } from "@/lib/keepers/rsvp-testing";
+
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
@@ -20,6 +23,8 @@ function fail(code: string, status: number, headers?: HeadersInit) {
 }
 
 function backendFailure(error: unknown) {
+  if (error instanceof TestingUnavailableError) return fail("testingUnavailable", 403);
+  if (error instanceof TestingLimitError) return fail("rateLimited", 429);
   if (error instanceof InvalidInvitationError) return fail("invalidInvitation", 403);
   if (error instanceof RsvpRateLimitError) return fail("rateLimited", 429, { "Retry-After": "600" });
   console.error("Invitation RSVP operation failed.", error instanceof Error ? error.name : undefined);
@@ -28,25 +33,6 @@ function backendFailure(error: unknown) {
 
 function crossSite(request: NextRequest) {
   return request.headers.get("sec-fetch-site") === "cross-site";
-}
-
-async function readJson(request: Request, limit: number) {
-  if (Number(request.headers.get("content-length")) > limit) throw new RangeError();
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const decoder = new TextDecoder();
-  let bytes = 0;
-  let text = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) return JSON.parse(text + decoder.decode());
-    bytes += value.byteLength;
-    if (bytes > limit) {
-      await reader.cancel();
-      throw new RangeError();
-    }
-    text += decoder.decode(value, { stream: true });
-  }
 }
 
 async function sessionResponse(request: NextRequest, identity: string | null) {
@@ -68,8 +54,12 @@ function requiresInvitation(identity: string | null) {
 
 export async function GET(request: NextRequest) {
   if (crossSite(request)) return fail("crossSite", 403);
-  if (process.env.RSVP_LIVE !== "1") return respond({ state: "available" });
   try {
+    if (!request.headers.has("x-rsvp-session")) {
+      const tester = await testerSession(request);
+      if (tester) return respond({ state: "available", testBinding: tester.binding });
+    }
+    if (process.env.RSVP_LIVE !== "1") return respond({ state: "available" });
     const identity = readRsvpSession(request);
     if (!matchesBinding(request, identity)) return fail("sessionRequired", 409);
     if (requiresInvitation(identity)) return fail("invalidInvitation", 403);
@@ -82,8 +72,8 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   if (crossSite(request)) return fail("crossSite", 403);
   if (process.env.RSVP_LIVE !== "1") return fail("unavailable", 503);
-  const payload = await readJson(request, 256).catch(() => null);
-  const token = payload?.token;
+  const payload = await readBoundedJson(request, 256).catch(() => null);
+  const token = payload && typeof payload === "object" && "token" in payload ? payload.token : null;
   if (typeof token !== "string" || !invitationTokenPattern.test(token)) return fail("invalidInvitation", 403);
   try {
     return await sessionResponse(request, invitationIdentity(token));
@@ -96,14 +86,18 @@ export async function POST(request: NextRequest) {
   if (crossSite(request)) return fail("crossSite", 403);
 
   let raw: unknown;
-  try { raw = await readJson(request, 8192); }
+  try { raw = await readBoundedJson(request, 8192); }
   catch (error) { return error instanceof RangeError ? fail("tooLong", 413) : fail("invalid", 400); }
   const retry = !!raw && typeof raw === "object" && "retry" in raw && raw.retry === true;
   const reply = retry ? null : parseRsvp(raw, await getRequestLanguage());
   if (!retry && !reply) return fail("invalid", 400);
-  if (process.env.RSVP_LIVE !== "1") return respond({ preview: true });
-
   try {
+    if (request.headers.has("x-rsvp-test-session")) {
+      if (!reply) return fail("invalid", 400);
+      const receipt = await saveTestRsvp(request, reply);
+      return respond({ state: "recorded", test: true, receipt });
+    }
+    if (process.env.RSVP_LIVE !== "1") return respond({ preview: true });
     const identity = readRsvpSession(request);
     if (!identity || !matchesBinding(request, identity)) return fail("sessionRequired", 409);
     if (requiresInvitation(identity)) return fail("invalidInvitation", 403);

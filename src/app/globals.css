@@ -40,7 +40,7 @@
 }
 
 html { min-width: 18rem; background: var(--paper-color); }
-html:has(.invitation-frame[data-phase="closed"], .invitation-frame[data-phase="opening"]) { overflow: hidden; }
+html:has(.invitation-frame:not([data-private-view]):is([data-phase="closed"], [data-phase="opening"])) { overflow: hidden; }
 body { margin: 0; isolation: isolate; color: var(--ink); font: 500 1.25rem/1.52 var(--serif); }
 body::before {
   content: "";
@@ -595,3 +595,6 @@ html[lang="ar"] .rsvp-form input[type="text"],
 html[lang="ar"] .rsvp-form textarea { font-family: Amiri, serif; font-weight: 400; }
 html[lang="ar"] .guest-letter-signature { font-style: normal; }
 html[lang="ar"] .rsvp-form button svg { transform: scaleX(-1); }
+
+.rsvp-testing-note a { color: var(--green); text-decoration: underline; }
+.rsvp-testing-note { padding: .45rem; margin: 0 0 .8rem; background: #f4e5bf80; color: #665031; font-size: .96rem; text-align: center; }

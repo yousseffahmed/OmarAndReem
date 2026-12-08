@@ -36,5 +36,5 @@ export function parseRsvp(value: unknown, fallbackLanguage: Language): RsvpReply
     (language !== "en" && language !== "ar")
   ) return null;
 
-  return { requestId: requestId.toLowerCase(), name: name.trim(), attending, message: message.trim(), language };
+  return { requestId: requestId.toLowerCase(), name: name.trim(), attending, message: message.trim() ? message : "", language };
 }

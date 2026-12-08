@@ -2,9 +2,11 @@
 
 import { domAnimation, LazyMotion } from "motion/react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
 import type { RsvpReceipt } from "@/lib/rsvp";
+import { KeepsakeNavigation } from "./keepsake-navigation";
 import { LanguageToggle } from "./language-toggle";
 import { Envelope } from "./envelope/envelope";
 import { useWeddingAudio } from "./use-wedding-audio";
@@ -21,7 +23,14 @@ const petals = [
   [81, 9, 28, -20], [88, 11, 24, -12], [94, 14, 27, -5], [97, 8, 31, -16],
 ];
 
-export function Invitation({ children, musicSource }: { children: ReactNode; musicSource: string | null }) {
+export function Invitation({ children, routeContent, musicSource }: {
+  children: ReactNode;
+  routeContent: ReactNode;
+  musicSource: string | null;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const privateView = pathname !== "/";
   const { t } = useLanguage();
   const { transition, begin, completeStage } = useLanguageTransition();
   const switching = transition !== null;
@@ -37,9 +46,34 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
   const invitationScroll = useRef(0);
   const returningToInvitation = useRef(false);
   const pushedCard = useRef(false);
-  const showCard = phase === "open" && viewingCard && receipt !== null;
+  const keepsakeScroll = useRef<number | null>(null);
+  const wasPrivate = useRef(false);
+  const showCard = phase === "open" && !privateView && viewingCard && receipt !== null;
 
-  useChapterScroll(frame, invite, phase === "open" && !showCard);
+  useChapterScroll(frame, invite, phase === "open" && !showCard && !privateView);
+
+  const visitKeepsake = useCallback(() => {
+    if (keepsakeScroll.current !== null) return;
+    keepsakeScroll.current = window.scrollY;
+    router.push("/our-little-secret", { scroll: false });
+  }, [router]);
+
+  const leaveKeepsake = useCallback(() => {
+    if (pathname === "/our-little-secret" && keepsakeScroll.current !== null) router.back();
+    else router.replace("/", { scroll: false });
+  }, [pathname, router]);
+
+  useLayoutEffect(() => {
+    if (privateView !== wasPrivate.current) {
+      wasPrivate.current = privateView;
+      if (privateView) window.scrollTo({ top: 0, behavior: "instant" });
+      else if (keepsakeScroll.current !== null) {
+        window.scrollTo({ top: keepsakeScroll.current, behavior: "instant" });
+        keepsakeScroll.current = null;
+        invite.current?.querySelector<HTMLElement>(".couple-heading")?.focus({ preventScroll: true });
+      }
+    }
+  }, [privateView]);
 
   const finishOpening = useCallback(() => setPhase("open"), []);
 
@@ -99,10 +133,10 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
   }, [showCard]);
 
   useEffect(() => {
-    if (phase !== "open" || switching || showCard || focusedOnOpen.current) return;
+    if (phase !== "open" || privateView || switching || showCard || focusedOnOpen.current) return;
     focusedOnOpen.current = true;
     (invite.current?.querySelector("h1") ?? invite.current)?.focus({ preventScroll: true });
-  }, [phase, switching, showCard]);
+  }, [phase, privateView, switching, showCard]);
 
   useEffect(() => {
     const update = () => document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
@@ -116,11 +150,11 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div ref={frame} className="invitation-frame" data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
+      <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
         <span className="chapter-ruler" aria-hidden="true" />
         <header className="invitation-rail">
           <LanguageToggle target={transition?.target} onSwitch={begin} />
-          {phase === "open" && !showCard && (
+          {phase === "open" && !showCard && !privateView && (
             <div className="chapter-progress" aria-hidden="true">
               <i data-marker="announcement" />
               <i data-marker="date" />
@@ -128,7 +162,7 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
               <i data-marker="guestbook" />
             </div>
           )}
-          {phase === "open" && musicSource && <button
+          {(phase === "open" || privateView) && musicSource && <button
             type="button"
             className="music-toggle"
             aria-label={playing ? t.pauseMusic : t.playMusic}
@@ -160,15 +194,20 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
             ref={invite}
             className="invitation-paper"
             tabIndex={-1}
-            hidden={phase === "closed" || showCard}
-            inert={phase !== "open" || showCard}
+            hidden={phase === "closed" || showCard || privateView}
+            inert={phase !== "open" || showCard || privateView}
           >
             <RsvpConfirmation.Provider value={showThankYou}>
-              <ChapterSuspended.Provider value={switching || phase === "closed" || showCard}>{children}</ChapterSuspended.Provider>
+              <KeepsakeNavigation.Provider value={{ visit: visitKeepsake, returnToInvitation: leaveKeepsake }}>
+                <ChapterSuspended.Provider value={switching || phase === "closed" || showCard || privateView}>{children}</ChapterSuspended.Provider>
+              </KeepsakeNavigation.Provider>
             </RsvpConfirmation.Provider>
           </main>
+          <KeepsakeNavigation.Provider value={{ visit: visitKeepsake, returnToInvitation: leaveKeepsake }}>
+            {routeContent}
+          </KeepsakeNavigation.Provider>
           {showCard && <ThankYouCard receipt={receipt} heading={thankYouHeading} onBack={backToInvitation} />}
-          {phase === "open" && !showCard && (
+          {phase === "open" && !showCard && !privateView && (
             <div className="petals" aria-hidden="true">
               {petals.map(([x, size, duration, delay], index) => (
                 <i key={x} className={index % 3 === 0 ? "petal" : "blossom"} style={{
@@ -177,7 +216,7 @@ export function Invitation({ children, musicSource }: { children: ReactNode; mus
               ))}
             </div>
           )}
-          {phase !== "open" && (
+          {phase !== "open" && !privateView && (
             <Envelope opening={phase === "opening"} covered={transition?.stage === "covered"} onOpen={openInvitation} onFinish={finishOpening} />
           )}
         </div>

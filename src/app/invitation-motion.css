@@ -41,10 +41,10 @@ html:has(.invitation-frame[data-language-transition]) {
   direction: ltr;
   pointer-events: none;
 }
-.invitation-frame[data-phase="open"] .invitation-rail {
+.invitation-frame:is([data-phase="open"], [data-private-view]) .invitation-rail {
   background: linear-gradient(var(--paper-color) 73%, var(--paper-wash) 86%, transparent);
 }
-.invitation-frame[data-thank-you] .music-toggle { grid-column: 3; }
+.invitation-frame:is([data-thank-you], [data-private-view]) .music-toggle { grid-column: 3; }
 .chapter-progress { display: flex; gap: .5rem; align-items: center; position: relative; opacity: .75; }
 .chapter-progress::before {
   content: "";
@@ -378,4 +378,13 @@ html[data-tab-hidden] .wax-seal::after,
   .invitation-frame[data-language-transition="opening"] .invitation-scene { animation: none; }
   .envelope-ribbon canvas { display: none; }
   .envelope-ribbon[data-wind="ready"] { background-image: url("/assets/envelope/olive-ribbon.webp"); }
+}
+
+.couple-heading { touch-action: manipulation; }
+.couple-name-ink[data-discovered] { animation: keepsake-glow 420ms ease both; }
+@keyframes keepsake-glow {
+  46% { color: #746031; text-shadow: 0 0 .38em #ebc16a9e, 0 0 .84em #d2a64966; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .couple-name-ink[data-discovered] { animation: none; }
 }

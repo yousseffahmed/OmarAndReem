@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { Heart, Mail, Sprout } from "lucide-react";
 import { useLanguage } from "@/i18n/language-provider";
 import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { rsvpLimits, type RsvpReply, type RsvpStatus } from "@/lib/rsvp";
+import { keepsake } from "@/i18n/keepsake";
+import { rsvpTestingChanged } from "../keepsake/testing-events";
 import type { ReplyError } from "@/i18n/messages";
 import { RsvpConfirmation } from "./rsvp-confirmation";
 
@@ -13,6 +16,8 @@ type ApiResponse = Partial<RsvpStatus> & {
   preview?: boolean;
   alreadySubmitted?: boolean;
   binding?: string;
+  testBinding?: string;
+  test?: boolean;
 };
 
 export function RsvpForm() {
@@ -25,6 +30,9 @@ export function RsvpForm() {
   const invitation = useRef<string | null | undefined>(undefined);
   const binding = useRef<string | undefined>(undefined);
   const busy = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  const testBinding = useRef<string | undefined>(undefined);
+  const [testing, setTesting] = useState(false);
 
   const checkStatus = useCallback(async (signal?: AbortSignal) => {
     if (invitation.current === undefined) {
@@ -57,6 +65,8 @@ export function RsvpForm() {
       }
       invitation.current = null;
       binding.current = result.binding;
+      testBinding.current = result.testBinding;
+      setTesting(Boolean(result.testBinding));
       setError(null);
       if (result.state === "recorded" && result.receipt) {
         setStatus({ state: "recorded", receipt: result.receipt });
@@ -72,17 +82,30 @@ export function RsvpForm() {
   }, [openCard]);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let controller = new AbortController();
     void checkStatus(controller.signal);
-    const resume = (event: PageTransitionEvent) => {
-      if (!event.persisted || busy.current) return;
+    const checkAgain = () => {
+      controller.abort();
+      controller = new AbortController();
       setStatus({ state: "checking" });
       void checkStatus(controller.signal);
     };
+    const resume = (event: PageTransitionEvent) => {
+      if (event.persisted && !busy.current) checkAgain();
+    };
+    const switchTesting = () => {
+      if (busy.current) return;
+      binding.current = undefined;
+      testBinding.current = undefined;
+      attempt.current = null;
+      checkAgain();
+    };
     window.addEventListener("pageshow", resume);
+    window.addEventListener(rsvpTestingChanged, switchTesting);
     return () => {
       controller.abort();
       window.removeEventListener("pageshow", resume);
+      window.removeEventListener(rsvpTestingChanged, switchTesting);
     };
   }, [checkStatus]);
 
@@ -96,7 +119,8 @@ export function RsvpForm() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(binding.current && { "X-RSVP-Session": binding.current }),
+          ...(testBinding.current ? { "X-RSVP-Test-Session": testBinding.current }
+            : binding.current ? { "X-RSVP-Session": binding.current } : {}),
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(22000),
@@ -108,7 +132,12 @@ export function RsvpForm() {
         return;
       }
       if (result.state === "recorded" && result.receipt) {
-        setStatus({ state: "recorded", receipt: result.receipt });
+        if (result.test) {
+          attempt.current = null;
+          form.current?.reset();
+        } else {
+          setStatus({ state: "recorded", receipt: result.receipt });
+        }
         openCard(result.receipt);
       } else if (result.state === "pending" || result.state === "available") {
         setStatus({ state: result.state });
@@ -129,7 +158,7 @@ export function RsvpForm() {
     const fields = new FormData(event.currentTarget);
     const name = String(fields.get("name") ?? "").trim();
     const attendance = fields.get("attendance");
-    const message = String(fields.get("message") ?? "").trim();
+    const message = String(fields.get("message") ?? "");
 
     if (!name || !attendance) {
       setError("invalid");
@@ -144,7 +173,8 @@ export function RsvpForm() {
   }
 
   const feedback = error && <p className="rsvp-feedback" role="alert">
-    {Object.hasOwn(t.errors, error) ? t.errors[error as ReplyError] : t.errors.network}
+    {error === "testingUnavailable" ? keepsake[language].testerInactive
+      : Object.hasOwn(t.errors, error) ? t.errors[error as ReplyError] : t.errors.network}
   </p>;
 
   if (status.state === "recorded") {
@@ -182,7 +212,10 @@ export function RsvpForm() {
   }
 
   return (
-    <form className="rsvp-form" onSubmit={submit} noValidate aria-busy={sending}>
+    <form ref={form} className="rsvp-form" onSubmit={submit} noValidate aria-busy={sending}>
+      {testing && <p className="rsvp-testing-note" role="status">
+        {keepsake[language].testerBanner} · <Link href="/rsvp-testing" prefetch={false}>{keepsake[language].tester}</Link>
+      </p>}
       <fieldset disabled={sending}>
         <label className="rsvp-field" htmlFor="guest-name">{t.fullName}</label>
         <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />

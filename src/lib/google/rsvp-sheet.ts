@@ -79,3 +79,19 @@ export async function appendRsvpRow(reply: RsvpReply, submittedAt: Date) {
   }
   throw new Error("All RSVP metadata IDs collided.");
 }
+
+export async function readLegacyRsvpRows() {
+  checkRsvpSheetConfiguration();
+  const tab = `'${process.env.GOOGLE_SHEETS_WORKSHEET_NAME!.replaceAll("'", "''")}'`;
+  const params = new URLSearchParams({
+    valueRenderOption: "UNFORMATTED_VALUE",
+    fields: "valueRanges(values)",
+  });
+  params.append("ranges", `${tab}!A2:D`);
+  params.append("ranges", `${tab}!G2:G`);
+  const response = await sheetRequest(`/values:batchGet?${params}`);
+  if (!response.ok) throw new Error("Historical letters are temporarily unavailable.");
+  const { valueRanges } = await response.json() as { valueRanges?: { values?: unknown[][] }[] };
+  const [headers, messages] = valueRanges ?? [];
+  return (headers?.values ?? []).map((row, index) => [row[0], row[1], row[2], row[3], messages?.values?.[index]?.[0]]);
+}

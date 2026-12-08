@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v12";
+const CACHE = "omar-reem-v13";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -55,6 +55,8 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || request.headers.has("range")) return;
+
+  if (/^\/(?:our-little-secret|rsvp-testing|api\/(?:secret|rsvp))(?:\/|$)/.test(url.pathname)) return;
 
   if ((request.mode === "navigate" && url.pathname === "/") || url.pathname === "/manifest.webmanifest") {
     event.respondWith((async () => {
