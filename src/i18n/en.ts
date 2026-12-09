@@ -11,7 +11,6 @@ export const en = {
   announcement: "are getting married",
   datePending: "Wedding date to be announced.",
   saveDate: "Save the Date",
-  eventTime: "At three in the afternoon",
   countdown: "Counting down to our day",
   arrived: "The day has arrived",
   countdownUnits: ["Days", "Hours", "Minutes", "Seconds"],

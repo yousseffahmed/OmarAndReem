@@ -2,7 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { wedding } from "@/config/wedding";
-import { calendarUrl, formatWeddingDate } from "@/lib/wedding-date";
+import { calendarUrl, formatWeddingDate, weddingTime } from "@/lib/wedding-date";
 import { Countdown } from "./countdown";
 import { useLanguage } from "@/i18n/language-provider";
 import { AnimatedSection } from "./animation/animated-section";
@@ -32,7 +32,7 @@ export function SaveTheDate() {
                 </span>
               </span>
             </time>
-            <p data-enter="copy" data-step="2" className="event-time">{t.eventTime}</p>
+            <p data-enter="copy" data-step="2" className="event-time"><bdi dir="ltr">{weddingTime("en", weddingDate)}</bdi></p>
             <Countdown date={weddingDate} />
             <details className="calendar-choice" onKeyDown={event => {
               if (event.key === "Escape" && event.currentTarget.open) {

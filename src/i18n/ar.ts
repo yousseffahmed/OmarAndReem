@@ -13,7 +13,6 @@ export const ar: typeof en = {
   announcement: "يتشرفان بدعوتكم لحضور حفل زفافهما",
   datePending: "سيُعلن موعد الزفاف لاحقًا.",
   saveDate: "موعد فرحتنا",
-  eventTime: "الساعة الثالثة عصرًا",
   countdown: "لم يتبقَّ على فرحتنا سوى",
   arrived: "حلّ يوم الزفاف",
   countdownUnits: ["يومًا", "ساعة", "دقيقة", "ثانية"],
