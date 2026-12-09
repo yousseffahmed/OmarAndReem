@@ -20,7 +20,7 @@ export function Venue() {
         </h2>
         <div className="venue-address" data-enter="copy" data-step="1">
           <h3>{wedding.venueShortName[language]}</h3>
-          <p>{wedding.venueArea[language]} · {wedding.country[language]}</p>
+          <p>{wedding.venueArea[language]}{language === "ar" ? "، " : " · "}{wedding.country[language]}</p>
           <a className="venue-directions" href={wedding.mapsUrl} target="_blank" rel="noreferrer">
             <MapPin size={15} strokeWidth={1.4} aria-hidden="true" />
             <span>{t.map}</span>

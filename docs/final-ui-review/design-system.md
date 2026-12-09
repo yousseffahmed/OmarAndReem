@@ -18,7 +18,7 @@ The redesign retains the photographic envelope arrangement as its own artwork. B
 
 The existing envelope timeline aligns the real card lettering to the announcement. A paper layer behind the card expands from its measured presentation bounds as the cover recedes. The real announcement is revealed while the card is still visible. The ink reveal follows the selected reading direction. Smaller type and ornaments settle on the subsequent chapters. Scrolling stays native, with proximity snapping only on chapters that fit. The form relaxes snapping while focused. Eight flowers stay near the edges and the vinyl spins only during playback. Reduced motion removes the continuous decorative animations and uses the shorter paper reveal.
 
-The native calendar file uses 14:00 UTC, equivalent to 4:00 PM in Cairo, with an Egypt venue and the existing Maps URL. The file omits an end time because none was confirmed. The Google Calendar shortcut supplies the same start and end instant to satisfy its range format.
+The native calendar file uses 13:00 UTC, equivalent to 3:00 PM in Cairo, with an Egypt venue and the existing Maps URL. The file omits an end time because none was confirmed. The Google Calendar shortcut supplies the same start and end instant to satisfy its range format.
 
 The production recordings are captured with an iPhone-sized browser viewport. The recording itself has no audio track. Playback was checked independently in the browser. Screen recordings and screenshots are saved locally alongside these notes.
 

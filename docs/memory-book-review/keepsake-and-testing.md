@@ -19,7 +19,7 @@ Guest text is rendered as plain text with its original language, line breaks, an
 Run these commands from the existing project checkout with the authorized Firebase Admin credentials. The script uses Application Default Credentials or the existing local service-account file. The commands update a private Firestore control, so changes take effect without a deployment.
 
 1. Run `npm run rsvp:test:enable`. This creates a two-hour window and writes a single-use access link to `~/.config/omar-reem-invitation/rsvp-testing-link.txt`. The link is valid for 30 minutes and the file is readable only by its owner. You can provide a different private output path after `--`.
-2. Open that link in a separate browser profile and choose **Test the Invitation**. The guestbook identifies the testing session. Submit a reply, return from its thank-you card, and repeat.
+2. Open that link in a separate browser profile and choose **Test the Invitation**. The guestbook identifies the testing session. Submit a reply, choose **Test another reply** in the inline confirmation, and repeat.
 3. Open **RSVP Testing** from the testing banner, then choose **Preview Test Letters**. This preview displays only messages sent through that individual tester session.
 4. Run `npm run rsvp:test:disable` to revoke all tester grants and sessions. Run `npm run rsvp:test:status` to confirm the switch is off. If you used a custom link file, pass the same path after `--` to remove it safely.
 

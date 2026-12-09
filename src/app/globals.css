@@ -598,3 +598,14 @@ html[lang="ar"] .rsvp-form button svg { transform: scaleX(-1); }
 
 .rsvp-testing-note a { color: var(--green); text-decoration: underline; }
 .rsvp-testing-note { padding: .45rem; margin: 0 0 .8rem; background: #f4e5bf80; color: #665031; font-size: .96rem; text-align: center; }
+
+
+.rsvp-received, .rsvp-receipt { margin: 1.4rem auto 0; max-width: var(--reading-width); }
+.rsvp-receipt { color: var(--green); }
+.rsvp-receipt h3 { margin: 0 0 .35rem; overflow-wrap: anywhere; scroll-margin-block: var(--chapter-clearance) 1rem; }
+.rsvp-receipt p { margin: 0; line-height: 1.4; }
+.rsvp-retry { min-height: 44px; padding: .45rem .8rem; color: var(--green); text-decoration: underline; text-underline-offset: .24em; }
+@media (prefers-reduced-motion: no-preference) {
+  .rsvp-receipt { animation: rsvp-ink 360ms ease-out both; }
+}
+@keyframes rsvp-ink { from { opacity: 0; translate: 0 5px; } }

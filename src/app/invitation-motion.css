@@ -1,7 +1,7 @@
 html { scrollbar-gutter: stable; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.invitation-frame[data-deck-ready]:not([data-language-transition], [data-keyboard], [data-thank-you])):not(:has(.rsvp-form :focus, .calendar-choice[open])) {
+  html:has(.invitation-frame[data-deck-ready]:not([data-language-transition], [data-keyboard])):not(:has(.rsvp-form :focus, .calendar-choice[open])) {
     scroll-snap-type: y proximity;
   }
 }
@@ -44,7 +44,7 @@ html:has(.invitation-frame[data-language-transition]) {
 .invitation-frame:is([data-phase="open"], [data-private-view]) .invitation-rail {
   background: linear-gradient(var(--paper-color) 73%, var(--paper-wash) 86%, transparent);
 }
-.invitation-frame:is([data-thank-you], [data-private-view]) .music-toggle { grid-column: 3; }
+.invitation-frame[data-private-view] .music-toggle { grid-column: 3; }
 .chapter-progress { display: flex; gap: .5rem; align-items: center; position: relative; opacity: .75; }
 .chapter-progress::before {
   content: "";
@@ -335,7 +335,7 @@ html[data-tab-hidden] .wax-seal::after,
     animation: closing-arrive calc(var(--chapter-duration) + 100ms) var(--chapter-ease) var(--chapter-stagger) backwards;
   }
   .paper-section:has(:is(a, button, input, textarea):focus) [data-enter],
-  .paper-section:has(.rsvp-confirmation:focus) [data-enter] {
+  .paper-section:has(.rsvp-receipt:focus) [data-enter] {
     opacity: 1;
     animation: none;
   }

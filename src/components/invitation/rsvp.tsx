@@ -18,9 +18,9 @@ export function Rsvp() {
         <div className="guestbook-heading">
           <h2 data-enter="heading" id="rsvp-heading" className="multiline-heading">{t.rsvpHeading}</h2>
           <Rule small />
-          <p className="reading-copy" data-enter="copy" data-step="1">{rsvpDeadline
-            ? `${t.rsvpBy} ${formatWeddingDate(language, rsvpDeadline, { dateStyle: "long" })}.`
-            : t.rsvpPrompt}</p>
+          {rsvpDeadline && <p className="reading-copy" data-enter="copy" data-step="1">
+            {t.rsvpBy} {formatWeddingDate(language, rsvpDeadline, { dateStyle: "long" })}.
+          </p>}
         </div>
         <div data-enter="form" data-step="1"><RsvpForm /></div>
         {contactInformation && <p className="reading-copy mt-5">{contactInformation[language]}</p>}

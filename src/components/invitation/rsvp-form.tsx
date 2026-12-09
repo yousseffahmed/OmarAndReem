@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { Heart, Mail, Sprout } from "lucide-react";
 import { useLanguage } from "@/i18n/language-provider";
-import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { rsvpLimits, type RsvpReply, type RsvpStatus } from "@/lib/rsvp";
 import { keepsake } from "@/i18n/keepsake";
 import { rsvpTestingChanged } from "../keepsake/testing-events";
 import type { ReplyError } from "@/i18n/messages";
-import { RsvpConfirmation } from "./rsvp-confirmation";
 
 type FormStatus = RsvpStatus | { state: "checking" | "unavailable" | "preview" };
 type ApiResponse = Partial<RsvpStatus> & {
@@ -22,7 +21,6 @@ type ApiResponse = Partial<RsvpStatus> & {
 
 export function RsvpForm() {
   const { language, t } = useLanguage();
-  const openCard = useContext(RsvpConfirmation);
   const [status, setStatus] = useState<FormStatus>({ state: "checking" });
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -30,7 +28,20 @@ export function RsvpForm() {
   const invitation = useRef<string | null | undefined>(undefined);
   const binding = useRef<string | undefined>(undefined);
   const busy = useRef(false);
-  const form = useRef<HTMLFormElement>(null);
+  const receiptHeading = useRef<HTMLHeadingElement>(null);
+  const revealReceipt = useRef(false);
+
+  useLayoutEffect(() => {
+    if (status.state !== "recorded" || !revealReceipt.current) return;
+    revealReceipt.current = false;
+    const heading = receiptHeading.current;
+    if (!heading?.getClientRects().length) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [status.state]);
   const testBinding = useRef<string | undefined>(undefined);
   const [testing, setTesting] = useState(false);
 
@@ -70,7 +81,6 @@ export function RsvpForm() {
       setError(null);
       if (result.state === "recorded" && result.receipt) {
         setStatus({ state: "recorded", receipt: result.receipt });
-        openCard(result.receipt, true);
       } else {
         setStatus({ state: result.state === "pending" ? "pending" : "available" });
       }
@@ -79,7 +89,7 @@ export function RsvpForm() {
       setError("network");
       setStatus({ state: "unavailable" });
     }
-  }, [openCard]);
+  }, []);
 
   useEffect(() => {
     let controller = new AbortController();
@@ -132,13 +142,8 @@ export function RsvpForm() {
         return;
       }
       if (result.state === "recorded" && result.receipt) {
-        if (result.test) {
-          attempt.current = null;
-          form.current?.reset();
-        } else {
-          setStatus({ state: "recorded", receipt: result.receipt });
-        }
-        openCard(result.receipt);
+        revealReceipt.current = true;
+        setStatus({ state: "recorded", receipt: result.receipt });
       } else if (result.state === "pending" || result.state === "available") {
         setStatus({ state: result.state });
       } else if (result.preview) {
@@ -180,66 +185,62 @@ export function RsvpForm() {
   if (status.state === "recorded") {
     const receipt = status.receipt;
     return (
-      <div className="rsvp-received">
-        <h3>{t.alreadyHeading}</h3>
-        <p>{t.thankYou} <bdi dir="auto">{receipt.name}</bdi>.</p>
-        <p>{t.alreadyBody} {t.alreadyRecorded}</p>
-        <button type="button" className="thank-you-return rsvp-reopen" onClick={() => openCard(receipt)}>{t.viewThankYou}</button>
-      </div>
-    );
-  }
-
-  if (status.state === "checking" || status.state === "preview") {
-    return <p className="rsvp-confirmation" role="status">{status.state === "checking" ? t.rsvpChecking : t.preview}</p>;
-  }
-
-  if (status.state === "pending" || status.state === "unavailable") {
-    return (
-      <div className="rsvp-received">
-        {status.state === "pending" && <p role="status">{t.rsvpPending}</p>}
-        {feedback}
-        <button
-          type="button"
-          className="thank-you-return"
-          disabled={sending}
-          onClick={() => {
-            if (status.state === "pending") void send({ retry: true });
-            else { setStatus({ state: "checking" }); void checkStatus(); }
-          }}
-        >{sending ? t.sending : t.retry}</button>
+      <div className="rsvp-receipt">
+        <h3 ref={receiptHeading} tabIndex={-1}>
+          {t.thankYou} <bdi>{receipt.name}</bdi>{language === "en" ? "!" : ""}
+        </h3>
+        <p>{receipt.attending ? t.attendingThanks : t.decliningThanks}</p>
+        {testing && <button type="button" className="rsvp-retry" onClick={() => {
+          attempt.current = null;
+          setStatus({ state: "available" });
+        }}>{t.testAgain}</button>}
       </div>
     );
   }
 
   return (
-    <form ref={form} className="rsvp-form" onSubmit={submit} noValidate aria-busy={sending}>
-      {testing && <p className="rsvp-testing-note" role="status">
-        {keepsake[language].testerBanner} · <Link href="/rsvp-testing" prefetch={false}>{keepsake[language].tester}</Link>
-      </p>}
-      <fieldset disabled={sending}>
-        <label className="rsvp-field" htmlFor="guest-name">{t.fullName}</label>
-        <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />
-        <fieldset className="rsvp-choices">
-          <legend className="rsvp-field">{t.attendance}</legend>
-          <div className="guestbook-options">
-            {[{ value: "yes", title: t.accept, line: t.acceptDetail, Icon: Heart },
-              { value: "no", title: t.decline, line: t.declineDetail, Icon: Sprout }].map(({ value, title, line, Icon }) => (
-              <label className="guestbook-option" key={value}>
-                <input type="radio" name="attendance" value={value} required />
-                <Icon className="guestbook-option-icon" size={17} strokeWidth={1.3} aria-hidden="true" />
-                <span className="guestbook-option-title">{title}</span>
-                <span className="guestbook-option-detail">{line}</span>
-              </label>
-            ))}
-          </div>
+    <>
+      {(status.state === "checking" || status.state === "preview") &&
+        <p className="rsvp-confirmation" role="status">{status.state === "checking" ? t.rsvpChecking : t.preview}</p>}
+      {(status.state === "pending" || status.state === "unavailable") && (
+        <div className="rsvp-received">
+          {status.state === "pending" && <p role="status">{t.rsvpPending}</p>}
+          {feedback}
+          <button type="button" className="rsvp-retry" disabled={sending} onClick={() => {
+            if (status.state === "pending") void send({ retry: true });
+            else { setStatus({ state: "checking" }); void checkStatus(); }
+          }}>{sending ? t.sending : t.retry}</button>
+        </div>
+      )}
+      <form className="rsvp-form" hidden={status.state !== "available"} onSubmit={submit} noValidate aria-busy={sending}>
+        {testing && <p className="rsvp-testing-note" role="status">
+          {keepsake[language].testerBanner} · <Link href="/rsvp-testing" prefetch={false}>{keepsake[language].tester}</Link>
+        </p>}
+        <fieldset disabled={sending}>
+          <label className="rsvp-field" htmlFor="guest-name">{t.fullName}</label>
+          <input id="guest-name" name="name" type="text" dir="auto" autoComplete="name" maxLength={rsvpLimits.name} required />
+          <fieldset className="rsvp-choices">
+            <legend className="rsvp-field">{t.attendance}</legend>
+            <div className="guestbook-options">
+              {[{ value: "yes", title: t.accept, line: t.acceptDetail, Icon: Heart },
+                { value: "no", title: t.decline, line: t.declineDetail, Icon: Sprout }].map(({ value, title, line, Icon }) => (
+                <label className="guestbook-option" key={value}>
+                  <input type="radio" name="attendance" value={value} required />
+                  <Icon className="guestbook-option-icon" size={17} strokeWidth={1.3} aria-hidden="true" />
+                  <span className="guestbook-option-title">{title}</span>
+                  <span className="guestbook-option-detail">{line}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="rsvp-field" htmlFor="guest-note">{t.note} <span className="font-normal">{t.optional}</span></label>
+          <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} placeholder={t.notePlaceholder} />
+          {feedback}
+          <button type="submit" className="guestbook-send">
+            <Mail className="rsvp-send-icon" size={18} aria-hidden="true" /> {sending ? t.sending : t.send}
+          </button>
         </fieldset>
-        <label className="rsvp-field" htmlFor="guest-note">{t.note} <span className="font-normal">{t.optional}</span></label>
-        <textarea id="guest-note" name="message" dir="auto" rows={3} maxLength={rsvpLimits.message} placeholder={t.notePlaceholder} />
-        {feedback}
-        <button type="submit" className="guestbook-send">
-          <Mail className="rsvp-send-icon" size={18} aria-hidden="true" /> {sending ? t.sending : t.send}
-        </button>
-      </fieldset>
-    </form>
+      </form>
+    </>
   );
 }

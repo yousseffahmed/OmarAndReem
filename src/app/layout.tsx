@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const names = weddingNames(language);
   const date = wedding.weddingDate;
   const description = date
-    ? `${longWeddingDate(language, date)} · ${t.eventTime} ${weddingTime(language, date)} · ${wedding.venueName[language]}`
+    ? `${longWeddingDate(language, date)} · ${weddingTime(language, date)} · ${wedding.venueName[language]}`
     : t.openDescription;
 
   return {

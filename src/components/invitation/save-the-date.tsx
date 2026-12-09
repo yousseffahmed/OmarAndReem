@@ -2,7 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { wedding } from "@/config/wedding";
-import { calendarUrl, formatWeddingDate, weddingTime } from "@/lib/wedding-date";
+import { calendarUrl, formatWeddingDate } from "@/lib/wedding-date";
 import { Countdown } from "./countdown";
 import { useLanguage } from "@/i18n/language-provider";
 import { AnimatedSection } from "./animation/animated-section";
@@ -32,7 +32,7 @@ export function SaveTheDate() {
                 </span>
               </span>
             </time>
-            <p data-enter="copy" data-step="2" className="event-time">{t.eventTime} {weddingTime(language, weddingDate)}</p>
+            <p data-enter="copy" data-step="2" className="event-time">{t.eventTime}</p>
             <Countdown date={weddingDate} />
             <details className="calendar-choice" onKeyDown={event => {
               if (event.key === "Escape" && event.currentTarget.open) {
@@ -45,10 +45,10 @@ export function SaveTheDate() {
               </summary>
               <div className="calendar-options">
                 <a className="paper-link" href={`/calendar?lang=${language}`} download="omar-and-reem.ics">
-                  <span>{t.calendarFile}</span>
+                  <span>{t.calendarFile}{language === "ar" && <> <bdi lang="en">Apple</bdi></>}</span>
                 </a>
                 {calendar && <a className="paper-link" href={calendar} target="_blank" rel="noreferrer">
-                  <span>{t.googleCalendar}</span>
+                  <span>{t.googleCalendar}{language === "ar" && <> <bdi lang="en">Google</bdi></>}</span>
                 </a>}
               </div>
             </details>

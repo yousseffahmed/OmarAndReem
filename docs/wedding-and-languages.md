@@ -1,6 +1,6 @@
 # Wedding details and bilingual customization
 
-Omar & Reem’s wedding starts Friday, 22 January 2027 at 4:00 PM at Maqam, Orabi Obour, Egypt. The single event timestamp in [wedding.ts](../src/config/wedding.ts) is `2027-01-22T16:00:00+02:00`, equivalent to `2027-01-22T14:00:00Z`, with `Africa/Cairo` presentation. The configuration also holds the names, venue and country in both languages and the exact supplied Maps destination. The venue button and the directions link in the Google Calendar event use that destination.
+Omar & Reem’s wedding starts Friday, 22 January 2027 at 3:00 PM at Maqam Cairo, Orabi, Obour, Egypt. The single event timestamp in [wedding.ts](../src/config/wedding.ts) is `2027-01-22T15:00:00+02:00`, equivalent to `2027-01-22T13:00:00Z`, with `Africa/Cairo` presentation. The configuration also holds the names, venue and country in both languages and the exact supplied Maps destination. The venue button and the directions link in the Google Calendar event use that destination.
 
 No end time was supplied. Google Calendar receives the start timestamp in both fields until `weddingEndDate` is configured. The countdown uses the start instant independently of the guest’s browser timezone. The Order of Day section, schedule data and timeline styles have been removed.
 

@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
-import type { RsvpReceipt } from "@/lib/rsvp";
 import { KeepsakeNavigation } from "./keepsake-navigation";
 import { LanguageToggle } from "./language-toggle";
 import { Envelope } from "./envelope/envelope";
@@ -14,7 +13,6 @@ import { ChapterSuspended } from "./animation/animated-section";
 import { LanguageDoors } from "./animation/language-doors";
 import { useChapterScroll } from "./animation/use-chapter-scroll";
 import { useLanguageTransition } from "./animation/use-language-transition";
-import { RsvpConfirmation, ThankYouCard } from "./rsvp-confirmation";
 
 type Phase = "closed" | "opening" | "open";
 
@@ -35,25 +33,18 @@ export function Invitation({ children, routeContent, musicSource }: {
   const { transition, begin, completeStage } = useLanguageTransition();
   const switching = transition !== null;
   const [phase, setPhase] = useState<Phase>("closed");
-  const [receipt, setReceipt] = useState<RsvpReceipt | null>(null);
-  const [viewingCard, setViewingCard] = useState(false);
   const { audio, playing, issue, playMusic, toggleMusic, onPlaying, onPause, onError } = useWeddingAudio(musicSource);
   const openingStarted = useRef(false);
   const focusedOnOpen = useRef(false);
   const invite = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const thankYouHeading = useRef<HTMLHeadingElement>(null);
-  const invitationScroll = useRef(0);
-  const returningToInvitation = useRef(false);
-  const pushedCard = useRef(false);
   const keepsakeScroll = useRef<number | null>(null);
   const wasPrivate = useRef(false);
   const [discovery, setDiscovery] = useState<{ x: number; y: number } | null>(null);
   const veil = useRef<HTMLDivElement>(null);
   const discoveryArrived = useRef(false);
-  const showCard = phase === "open" && !privateView && viewingCard && receipt !== null;
 
-  useChapterScroll(frame, invite, phase === "open" && !showCard && !privateView);
+  useChapterScroll(frame, invite, phase === "open" && !privateView);
 
   const visitKeepsake = useCallback((origin: { x: number; y: number }) => {
     if (keepsakeScroll.current !== null) return;
@@ -104,59 +95,22 @@ export function Invitation({ children, routeContent, musicSource }: {
     setPhase("opening");
   }
 
-  const showThankYou = useCallback((nextReceipt: RsvpReceipt, restore = false) => {
-    setReceipt(nextReceipt);
-    if (restore && location.hash !== "#thank-you") return;
-    if (!restore) {
-      invitationScroll.current = window.scrollY;
-      if (location.hash !== "#thank-you") {
-        history.pushState(history.state, "", "#thank-you");
-        pushedCard.current = true;
+  useEffect(() => {
+    const removeLegacyHash = () => {
+      if (location.pathname === "/" && location.hash === "#thank-you") {
+        history.replaceState(history.state, "", location.pathname + location.search);
       }
-    }
-    setViewingCard(true);
+    };
+    removeLegacyHash();
+    window.addEventListener("hashchange", removeLegacyHash);
+    return () => window.removeEventListener("hashchange", removeLegacyHash);
   }, []);
 
-  const hideThankYou = useCallback(() => {
-    returningToInvitation.current = true;
-    setViewingCard(false);
-  }, []);
-
-  function backToInvitation() {
-    if (pushedCard.current) {
-      pushedCard.current = false;
-      history.back();
-    } else {
-      history.replaceState(history.state, "", `${location.pathname}${location.search}`);
-      hideThankYou();
-    }
-  }
-
   useEffect(() => {
-    function updateCard() {
-      if (location.hash === "#thank-you") setViewingCard(true);
-      else if (viewingCard) hideThankYou();
-    }
-    window.addEventListener("popstate", updateCard);
-    return () => window.removeEventListener("popstate", updateCard);
-  }, [hideThankYou, viewingCard]);
-
-  useLayoutEffect(() => {
-    if (showCard) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      thankYouHeading.current?.focus({ preventScroll: true });
-    } else if (returningToInvitation.current) {
-      returningToInvitation.current = false;
-      window.scrollTo({ top: invitationScroll.current, behavior: "instant" });
-      invite.current?.querySelector<HTMLElement>(".rsvp-reopen")?.focus({ preventScroll: true });
-    }
-  }, [showCard]);
-
-  useEffect(() => {
-    if (phase !== "open" || privateView || switching || showCard || focusedOnOpen.current) return;
+    if (phase !== "open" || privateView || switching || focusedOnOpen.current) return;
     focusedOnOpen.current = true;
     (invite.current?.querySelector("h1") ?? invite.current)?.focus({ preventScroll: true });
-  }, [phase, privateView, switching, showCard]);
+  }, [phase, privateView, switching]);
 
   useEffect(() => {
     const update = () => document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
@@ -170,11 +124,11 @@ export function Invitation({ children, routeContent, musicSource }: {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-discovering={Boolean(discovery) || undefined} data-phase={phase} data-thank-you={showCard || undefined} data-language-transition={transition?.stage}>
+      <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-discovering={Boolean(discovery) || undefined} data-phase={phase} data-language-transition={transition?.stage}>
         <span className="chapter-ruler" aria-hidden="true" />
         <header className="invitation-rail">
           <LanguageToggle target={transition?.target} onSwitch={begin} />
-          {phase === "open" && !showCard && !privateView && (
+          {phase === "open" && !privateView && (
             <div className="chapter-progress" aria-hidden="true">
               <i data-marker="announcement" />
               <i data-marker="date" />
@@ -214,20 +168,17 @@ export function Invitation({ children, routeContent, musicSource }: {
             ref={invite}
             className="invitation-paper"
             tabIndex={-1}
-            hidden={phase === "closed" || showCard || privateView}
-            inert={phase !== "open" || showCard || privateView}
+            hidden={phase === "closed" || privateView}
+            inert={phase !== "open" || privateView}
           >
-            <RsvpConfirmation.Provider value={showThankYou}>
-              <KeepsakeNavigation.Provider value={{ visit: visitKeepsake, returnToInvitation: leaveKeepsake }}>
-                <ChapterSuspended.Provider value={switching || phase === "closed" || showCard || privateView}>{children}</ChapterSuspended.Provider>
-              </KeepsakeNavigation.Provider>
-            </RsvpConfirmation.Provider>
+            <KeepsakeNavigation.Provider value={{ visit: visitKeepsake, returnToInvitation: leaveKeepsake }}>
+              <ChapterSuspended.Provider value={switching || phase === "closed" || privateView}>{children}</ChapterSuspended.Provider>
+            </KeepsakeNavigation.Provider>
           </main>
           <KeepsakeNavigation.Provider value={{ visit: visitKeepsake, returnToInvitation: leaveKeepsake }}>
             {routeContent}
           </KeepsakeNavigation.Provider>
-          {showCard && <ThankYouCard receipt={receipt} heading={thankYouHeading} onBack={backToInvitation} />}
-          {phase === "open" && !showCard && !privateView && (
+          {phase === "open" && !privateView && (
             <div className="petals" aria-hidden="true">
               {petals.map(([x, size, duration, delay], index) => (
                 <i key={x} className={index % 3 === 0 ? "petal" : "blossom"} style={{
