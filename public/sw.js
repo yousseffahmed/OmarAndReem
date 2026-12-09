@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v16";
+const CACHE = "omar-reem-v17";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",

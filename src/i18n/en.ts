@@ -36,8 +36,6 @@ export const en = {
   attendance: "Will you be joining us?",
   accept: "With Pleasure",
   decline: "With Regret",
-  acceptDetail: "I'll be there",
-  declineDetail: "I'll be there in spirit",
   note: "Leave Us a Message",
   notePlaceholder: "Write your message here...",
   optional: "(Optional)",

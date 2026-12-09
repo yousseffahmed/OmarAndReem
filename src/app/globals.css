@@ -465,7 +465,6 @@ button { cursor: pointer; }
 .guestbook-option:active { transform: translateY(1px); }
 .guestbook-option-icon { color: #5e6b4e; }
 .guestbook-option-title { font-size: clamp(.92rem, 4.4cqw, 1.18rem); font-weight: 700; line-height: 1.12; }
-.guestbook-option-detail { color: var(--ink-soft); font-size: clamp(.78rem, 3.6cqw, 1rem); line-height: 1.2; margin-top: .18rem; }
 .guestbook-send {
   display: flex; align-items: center; justify-content: center; gap: .55rem;
   padding: .55rem 1.15rem;

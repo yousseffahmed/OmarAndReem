@@ -222,13 +222,12 @@ export function RsvpForm() {
           <fieldset className="rsvp-choices">
             <legend className="rsvp-field">{t.attendance}</legend>
             <div className="guestbook-options">
-              {[{ value: "yes", title: t.accept, line: t.acceptDetail, Icon: Heart },
-                { value: "no", title: t.decline, line: t.declineDetail, Icon: Sprout }].map(({ value, title, line, Icon }) => (
+              {[{ value: "yes", title: t.accept, Icon: Heart },
+                { value: "no", title: t.decline, Icon: Sprout }].map(({ value, title, Icon }) => (
                 <label className="guestbook-option" key={value}>
                   <input type="radio" name="attendance" value={value} required />
                   <Icon className="guestbook-option-icon" size={17} strokeWidth={1.3} aria-hidden="true" />
                   <span className="guestbook-option-title">{title}</span>
-                  <span className="guestbook-option-detail">{line}</span>
                 </label>
               ))}
             </div>

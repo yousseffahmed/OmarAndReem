@@ -38,8 +38,6 @@ export const ar: typeof en = {
   attendance: "هل ستتمكنون من الحضور؟",
   accept: "بكل سرور",
   decline: "مع الاعتذار",
-  acceptDetail: "سأحضر",
-  declineDetail: "لن أتمكن من الحضور",
   note: "رسالة للعروسين",
   notePlaceholder: "اكتبوا رسالتكم هنا...",
   optional: "(اختياري)",
