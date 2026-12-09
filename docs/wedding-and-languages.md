@@ -14,7 +14,7 @@ English keeps Cormorant Garamond and Great Vibes. Arabic uses Aref Ruqaa for the
 
 The olive ribbon and bilingual transition are documented in [Cinematic invitation motion](cinematic-motion.md). The PWA precaches the ribbon and Arabic fonts and clears earlier invitation cache versions when activated.
 
-The date and venue are confirmed. RSVP storage remains in preview mode until the dedicated Firebase environment is configured. The provided piano recording is the [official soundtrack](physical-envelope-and-music.md).
+Production RSVP uses the dedicated Firebase project and private worksheet. A local development instance can run in preview mode. The provided piano recording is the [official soundtrack](physical-envelope-and-music.md).
 
 ## Verification and screenshots
 

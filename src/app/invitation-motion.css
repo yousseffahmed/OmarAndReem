@@ -45,12 +45,12 @@ html:has(.invitation-frame[data-language-transition]) {
   background: linear-gradient(var(--paper-color) 73%, var(--paper-wash) 86%, transparent);
 }
 .invitation-frame[data-private-view] .music-toggle { grid-column: 3; }
-.chapter-progress { display: flex; gap: .5rem; align-items: center; position: relative; opacity: .75; }
+.chapter-progress { display: flex; align-items: center; position: relative; opacity: .75; }
 .chapter-progress::before {
   content: "";
   position: absolute;
   height: 1px;
-  inset: 50% .12rem auto;
+  inset: 50% .75rem auto;
   background: #968d695e;
   z-index: -1;
 }
@@ -62,10 +62,17 @@ html:has(.invitation-frame[data-language-transition]) {
   background: var(--paper-color);
   rotate: -38deg;
 }
-[data-active-chapter="announcement"] [data-marker="announcement"],
-[data-active-chapter="date"] [data-marker="date"],
-[data-active-chapter="venue"] [data-marker="venue"],
-[data-active-chapter="guestbook"] [data-marker="guestbook"] { background: #657351; scale: 1.24; }
+.chapter-progress button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  min-block-size: var(--touch-size);
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: .5rem;
+}
+.chapter-progress button[aria-current="step"] i { background: #657351; scale: 1.24; }
+.chapter-progress button:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
 .invitation-frame[data-keyboard] .chapter-progress,
 .invitation-frame:has(.rsvp-form :focus) .chapter-progress { visibility: hidden; }
 .rsvp-form :is(input, textarea, button), .calendar-choice :is(summary, a) {

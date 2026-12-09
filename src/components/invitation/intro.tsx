@@ -6,6 +6,7 @@ import { KeepsakeNavigation } from "./keepsake-navigation";
 import { weddingNames } from "@/config/wedding";
 import { useLanguage } from "@/i18n/language-provider";
 import { AnimatedSection } from "./animation/animated-section";
+import { scrollToChapter } from "./animation/use-chapter-scroll";
 import { Flowers, Rule } from "./stationery";
 
 export function Intro() {
@@ -38,13 +39,7 @@ export function Intro() {
         <Rule />
         <p className="reading-copy" data-enter="copy" data-step="3">{t.welcomeMessage}</p>
       </div>
-      <button type="button" className="chapter-cue" onClick={() => {
-        const next = document.querySelector<HTMLElement>('[data-chapter="date"]');
-        if (next) window.scrollTo({
-          top: window.scrollY + next.getBoundingClientRect().top,
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        });
-      }}>
+      <button type="button" className="chapter-cue" onClick={() => scrollToChapter(document.querySelector('[data-chapter="date"]'))}>
         <span>{t.discoverMore}</span>
         <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
           <path d="m5 3 7 5 7-5m-9 10 2 1.5 2-1.5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />

@@ -15,6 +15,8 @@ export const en = {
   arrived: "The day has arrived",
   countdownUnits: ["Days", "Hours", "Minutes", "Seconds"],
   discoverMore: "Discover More",
+  chapterNavigation: "Invitation chapters",
+  chapterLabels: { announcement: "Announcement", date: "Wedding date", venue: "Wedding venue", guestbook: "Guestbook and RSVP" },
   calendarFile: "Apple Calendar / Calendar File",
   addCalendar: "Save Our Date",
   googleCalendar: "Google Calendar",

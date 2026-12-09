@@ -5,6 +5,14 @@ import { useEffect, type RefObject } from "react";
 type Stop = { section: HTMLElement; top: number; height: number };
 const waitingForIdle = 150;
 
+export function scrollToChapter(section: Element | null | undefined) {
+  if (!section) return;
+  window.scrollTo({
+    top: window.scrollY + section.getBoundingClientRect().top,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
 function editing() {
   return document.activeElement?.matches(".rsvp-form :is(input, textarea, select)") ?? false;
 }
@@ -22,6 +30,7 @@ export function useChapterScroll(
 
     const shell = frame;
     const chapters = Array.from(paper.querySelectorAll<HTMLElement>(":scope > [data-chapter]"));
+    const markers = Array.from(frame.querySelectorAll<HTMLButtonElement>("[data-marker]"));
     let stops: Stop[] = [];
     let stableHeight = ruler.offsetHeight;
     let active = -1;
@@ -53,6 +62,10 @@ export function useChapterScroll(
         if (chapter) {
           chapter.dataset.chapterState = "current";
           shell.dataset.activeChapter = chapter.dataset.chapter;
+          for (const marker of markers) {
+            if (marker.dataset.marker === chapter.dataset.chapter) marker.setAttribute("aria-current", "step");
+            else marker.removeAttribute("aria-current");
+          }
         }
         active = next;
       }

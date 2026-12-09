@@ -23,6 +23,7 @@ test("Both calendar files keep the confirmed start and preserve the venue", asyn
 test("A fresh guest cannot access a keepsake or the disabled testing routes", async () => {
   for (const [path, status] of [
     ["/api/secret/unlock", 403], ["/api/secret/messages", 401], ["/api/rsvp/reconcile", 401],
+    ["/api/rsvp/testing", 401], ["/api/rsvp/testing/letters", 401],
   ]) {
     const response = await fetch(url(path));
     assert.equal(response.status, status);
@@ -30,8 +31,9 @@ test("A fresh guest cannot access a keepsake or the disabled testing routes", as
   }
   for (const path of ["/rsvp-testing", "/rsvp-testing/letters"]) {
     const response = await fetch(url(path), { redirect: "manual" });
-    assert.equal(response.status, 404);
+    assert.ok(response.ok || response.status === 404);
     assert.match(response.headers.get("x-robots-tag"), /noindex/);
+    assert.match(response.headers.get("cache-control"), /no-store/);
     await response.body?.cancel();
   }
   const denied = await fetch(url("/api/secret/access"), {

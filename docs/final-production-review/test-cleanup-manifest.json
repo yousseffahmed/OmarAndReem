@@ -1,0 +1,40 @@
+{
+  "fixtures": [
+    {
+      "reference": "ecd45c8387ce7114",
+      "source": "verification-fixture",
+      "attendance": true,
+      "language": "en"
+    },
+    {
+      "reference": "d6415cce80f841c7",
+      "source": "verification-fixture",
+      "attendance": false,
+      "language": "ar"
+    },
+    {
+      "reference": "80823f1a0160d9da",
+      "source": "verification-fixture",
+      "attendance": true,
+      "language": "en"
+    },
+    {
+      "reference": "e03f10ffb8e9e6e4",
+      "source": "verification-fixture",
+      "attendance": false,
+      "language": "en"
+    },
+    {
+      "reference": "eed46e2418aa8cee",
+      "source": "verification-fixture",
+      "attendance": true,
+      "language": "en"
+    },
+    {
+      "reference": "8bc0329d49242993",
+      "source": "verification-fixture",
+      "attendance": false,
+      "language": "ar"
+    }
+  ]
+}

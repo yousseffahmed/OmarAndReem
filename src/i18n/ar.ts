@@ -17,6 +17,8 @@ export const ar: typeof en = {
   arrived: "حلّ يوم الزفاف",
   countdownUnits: ["يومًا", "ساعة", "دقيقة", "ثانية"],
   discoverMore: "تفاصيل الحفل",
+  chapterNavigation: "أقسام الدعوة",
+  chapterLabels: { announcement: "دعوة الزفاف", date: "موعد الزفاف", venue: "مكان الحفل", guestbook: "رسالة العروسين وتأكيد الحضور" },
   calendarFile: "تقويم",
   addCalendar: "أضيفوا الموعد إلى تقويمكم",
   googleCalendar: "تقويم",

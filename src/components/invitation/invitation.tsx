@@ -12,10 +12,11 @@ import { Envelope } from "./envelope/envelope";
 import { useWeddingAudio } from "./use-wedding-audio";
 import { ChapterSuspended } from "./animation/animated-section";
 import { LanguageDoors } from "./animation/language-doors";
-import { useChapterScroll } from "./animation/use-chapter-scroll";
+import { scrollToChapter, useChapterScroll } from "./animation/use-chapter-scroll";
 import { useLanguageTransition } from "./animation/use-language-transition";
 
 type Phase = "closed" | "opening" | "open";
+const chapters = ["announcement", "date", "venue", "guestbook"] as const;
 
 const petals = [
   [2, 13, 22, -4], [7, 9, 25, -10], [12, 11, 29, -14], [17, 8, 24, -6],
@@ -131,12 +132,13 @@ export function Invitation({ children, routeContent, musicSource }: {
         <header className="invitation-rail">
           <LanguageToggle target={transition?.target} onSwitch={begin} />
           {phase === "open" && !privateView && (
-            <div className="chapter-progress" aria-hidden="true">
-              <i data-marker="announcement" />
-              <i data-marker="date" />
-              <i data-marker="venue" />
-              <i data-marker="guestbook" />
-            </div>
+            <nav className="chapter-progress" aria-label={t.chapterNavigation}>
+              {chapters.map(chapter => <button key={chapter} type="button" data-marker={chapter}
+                aria-label={t.chapterLabels[chapter]} disabled={switching}
+                onClick={() => scrollToChapter(invite.current?.querySelector(`[data-chapter="${chapter}"]`))}>
+                <i aria-hidden="true" />
+              </button>)}
+            </nav>
           )}
           {(phase === "open" || privateView) && musicSource && <button
             type="button"
