@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: `${names} · ${t.title}`,
       description,
-      images: [{ url: "https://omar-reem-invitation.vercel.app/icons/share-card.webp", width: 1200, height: 630, alt: `${names} · ${t.title}` }],
+      images: [{ url: "https://omar-reem-invitation.vercel.app/icons/share-card.webp?v=2", width: 1200, height: 630, alt: `${names} · ${t.title}` }],
     },
     robots: { index: false, follow: false },
   };
