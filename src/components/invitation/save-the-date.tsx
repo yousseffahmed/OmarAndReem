@@ -32,7 +32,7 @@ export function SaveTheDate() {
                 </span>
               </span>
             </time>
-            <p data-enter="copy" data-step="2" className="event-time">{language === "ar" ? "يبدأ الحفل الساعة" : "The celebration starts at"} <bdi dir="ltr">{weddingTime("en", weddingDate)}</bdi></p>
+            <p data-enter="copy" data-step="2" className="event-time"><bdi dir="ltr">{weddingTime("en", weddingDate)}</bdi></p>
             <Countdown date={weddingDate} />
             <details className="calendar-choice" onKeyDown={event => {
               if (event.key === "Escape" && event.currentTarget.open) {
