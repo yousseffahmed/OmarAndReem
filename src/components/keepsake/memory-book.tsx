@@ -79,7 +79,8 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
         if (response.ok) {
           const session = await response.json();
           if (!controller.signal.aborted && session.expiresAt > Date.now()) setExpiry(session.expiresAt);
-        } else if (!controller.signal.aborted && response.status >= 500) setNotice("unavailable");
+        } else if (!controller.signal.aborted && response.status === 403 && !preview) setNotice("accessRequired");
+        else if (!controller.signal.aborted && response.status >= 500) setNotice("unavailable");
       })
       .catch(() => {
         if (controller.signal.aborted) return;
@@ -195,6 +196,10 @@ export function MemoryBook({ preview = false }: { preview?: boolean }) {
       const result = await response.json();
       if (response.status === 429) {
         setCooldown(Date.now() + result.retryAfter * 1000);
+        return false;
+      }
+      if (response.status === 403 && result.code === "accessRequired") {
+        setNotice("accessRequired");
         return false;
       }
       if (response.status === 401 || response.status === 400) {

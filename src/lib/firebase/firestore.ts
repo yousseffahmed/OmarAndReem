@@ -25,9 +25,13 @@ export async function validateRsvpIdentity(identity: string) {
   }
 }
 
+function savedSubmissionId(snapshot: DocumentSnapshot) {
+  return (snapshot.get("submissionId") as string | undefined) ?? snapshot.id;
+}
+
 function storedRsvp(snapshot: DocumentSnapshot) {
   if (!snapshot.exists) return null;
-  const requestId = (snapshot.get("submissionId") as string | undefined) ?? snapshot.id;
+  const requestId = savedSubmissionId(snapshot);
   const attemptId = snapshot.get("attemptId") as string | undefined;
   const reply: RsvpReply = {
     requestId,
@@ -91,16 +95,17 @@ export async function saveRsvp(reply: RsvpReply, identity: string, networkKey: s
   });
 }
 
-async function markRsvpFailed(record: DocumentReference) {
+async function markRsvpSheetStatus(record: DocumentReference, requestId: string, synced: boolean) {
   await record.firestore.runTransaction(async transaction => {
     const snapshot = await transaction.get(record);
-    if (snapshot.exists && snapshot.get("sheetStatus") !== "synced") {
-      transaction.update(record, {
+    if (!snapshot.exists || savedSubmissionId(snapshot) !== requestId || snapshot.get("sheetStatus") === "synced") return;
+    transaction.update(record, synced
+      ? { sheetStatus: "synced", sheetSyncedAt: FieldValue.serverTimestamp(), nextSheetAttemptAt: FieldValue.delete() }
+      : {
         sheetStatus: "failed",
         nextSheetAttemptAt: Timestamp.fromMillis(Date.now() + retryDelayMs),
         lastSheetAttemptAt: FieldValue.serverTimestamp(),
       });
-    }
   });
 }
 
@@ -109,15 +114,11 @@ export async function synchronizeRsvp(saved: StoredRsvp) {
   try {
     checkRsvpSheetConfiguration();
     await appendRsvpRow(saved.reply, saved.submittedAt);
-    await saved.record.update({
-      sheetStatus: "synced",
-      sheetSyncedAt: FieldValue.serverTimestamp(),
-      nextSheetAttemptAt: FieldValue.delete(),
-    });
+    await markRsvpSheetStatus(saved.record, saved.reply.requestId, true);
     return { ...saved, synced: true };
   } catch (error) {
     console.error("Invitation RSVP synchronization failed.", error instanceof Error ? error.name : undefined);
-    await markRsvpFailed(saved.record).catch(() => undefined);
+    await markRsvpSheetStatus(saved.record, saved.reply.requestId, false).catch(() => undefined);
     return saved;
   }
 }
@@ -130,6 +131,11 @@ export async function reconcileRsvps() {
   ]);
   const legacyRecords = legacy.docs.filter(doc => doc.get("nextSheetAttemptAt") === undefined).slice(0, 4);
   const waiting = [...scheduled.docs, ...legacyRecords];
-  const status = await Promise.all(waiting.map(doc => synchronizeRsvp(storedRsvp(doc)!)));
-  return { checked: status.length, synced: status.filter(reply => reply.synced).length };
+  const status = await Promise.allSettled(waiting.map(async doc => {
+    const saved = storedRsvp(doc);
+    return saved ? synchronizeRsvp(saved) : null;
+  }));
+  const failed = status.filter(result => result.status === "rejected").length;
+  if (failed) console.error("Invitation RSVP reconciliation could not read stored responses.", { count: failed });
+  return { checked: status.length, synced: status.filter(result => result.status === "fulfilled" && result.value?.synced).length };
 }

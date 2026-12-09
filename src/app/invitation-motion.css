@@ -410,3 +410,19 @@ html[data-tab-hidden] .wax-seal::after,
   [data-discovering] .couple-name-ink { animation: none; }
   .keepsake-discovery-veil svg { display: none; }
 }
+
+.keepsake-enrollment {
+  position: fixed;
+  z-index: 24;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  padding: .5rem 1rem;
+  background: var(--paper-color);
+  border: 1px solid var(--paper-edge);
+  border-radius: 7px;
+  color: var(--green);
+  font-size: 1rem;
+  text-align: center;
+}

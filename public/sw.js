@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v20";
+const CACHE = "omar-reem-v21";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -63,12 +63,11 @@ self.addEventListener("fetch", (event) => {
       try {
         const page = await fetch(request);
         if (page.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(url.pathname, page.clone());
+          await caches.open(CACHE).then((cache) => cache.put(url.pathname, page.clone())).catch(() => {});
         }
         return page;
       } catch {
-        return (await caches.match(url.pathname)) ?? Response.error();
+        return (await caches.match(url.pathname).catch(() => undefined)) ?? Response.error();
       }
     })());
     return;
@@ -76,11 +75,11 @@ self.addEventListener("fetch", (event) => {
 
   if (!url.pathname.startsWith("/_next/static/") && !ASSETS.includes(url.pathname)) return;
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const saved = await cache.match(request);
+    const cache = await caches.open(CACHE).catch(() => undefined);
+    const saved = await cache?.match(request).catch(() => undefined);
     if (saved) return saved;
     const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
+    if (response.ok) await cache?.put(request, response.clone()).catch(() => {});
     return response;
   })());
 });

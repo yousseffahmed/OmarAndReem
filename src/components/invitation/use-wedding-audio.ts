@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { wedding } from "@/config/wedding";
 
 type AudioIssue = "blocked" | "network" | "decode" | "source" | "notConfigured" | "missingFile" |
@@ -14,17 +14,29 @@ export function useWeddingAudio(source: string | null) {
   const launch = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [issue, setIssue] = useState<AudioIssue | null>(null);
+  const playFromDevice = useEffectEvent(playMusic);
+  const pauseFromDevice = useEffectEvent(pauseMusic);
 
   useEffect(() => () => cancelAnimationFrame(fade.current), []);
 
   useEffect(() => {
     if (!source || !("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
-    navigator.mediaSession.metadata = new MediaMetadata({
+    const session = navigator.mediaSession;
+    session.metadata = new MediaMetadata({
       title: "Addash Kan Fi Nass (Piano Solo)",
       album: "Omar & Reem",
       artwork: [{ src: "/icons/share-card.webp", sizes: "1200x630", type: "image/webp" }],
     });
-    return () => { navigator.mediaSession.metadata = null; };
+    const handlers = [["play", () => playFromDevice()], ["pause", () => pauseFromDevice()]] as const;
+    for (const [action, handler] of handlers) {
+      try { session.setActionHandler(action, handler); } catch { /* The device may omit this action. */ }
+    }
+    return () => {
+      for (const [action] of handlers) {
+        try { session.setActionHandler(action, null); } catch { /* Unsupported action. */ }
+      }
+      session.metadata = null;
+    };
   }, [source]);
 
   useEffect(() => {
@@ -112,13 +124,14 @@ export function useWeddingAudio(source: string | null) {
     }).catch(() => {});
   }
 
+  function pauseMusic() {
+    ++launch.current;
+    audio.current?.pause();
+  }
+
   function toggleMusic() {
-    const element = audio.current;
-    if (!element || element.paused) playMusic();
-    else {
-      ++launch.current;
-      element.pause();
-    }
+    if (audio.current?.paused) playMusic();
+    else pauseMusic();
   }
 
   return { audio, playing, issue, playMusic, toggleMusic, onPlaying, onPause, onError };

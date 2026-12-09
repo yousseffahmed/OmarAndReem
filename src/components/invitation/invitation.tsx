@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/language-provider";
+import { KeepsakeEnrollment } from "./keepsake-enrollment";
 import { KeepsakeNavigation } from "./keepsake-navigation";
 import { LanguageToggle } from "./language-toggle";
 import { Envelope } from "./envelope/envelope";
@@ -125,6 +126,7 @@ export function Invitation({ children, routeContent, musicSource }: {
   return (
     <LazyMotion features={domAnimation} strict>
       <div ref={frame} className="invitation-frame" data-private-view={privateView || undefined} data-discovering={Boolean(discovery) || undefined} data-phase={phase} data-language-transition={transition?.stage}>
+        <KeepsakeEnrollment />
         <span className="chapter-ruler" aria-hidden="true" />
         <header className="invitation-rail">
           <LanguageToggle target={transition?.target} onSwitch={begin} />

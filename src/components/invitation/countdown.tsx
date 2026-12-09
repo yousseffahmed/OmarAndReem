@@ -13,14 +13,18 @@ export function Countdown({ date }: { date: string }) {
 
   useEffect(() => {
     const end = new Date(date).getTime();
-    const update = () => setSeconds(Math.max(0, Math.floor((end - Date.now()) / 1000)));
     let visible = true;
     let interval: number | undefined;
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setSeconds(remaining);
+      if (remaining === 0) window.clearInterval(interval);
+      return remaining;
+    };
     const schedule = () => {
       window.clearInterval(interval);
       if (!visible || document.hidden) return;
-      update();
-      if (Date.now() < end) interval = window.setInterval(update, 1000);
+      if (update() > 0) interval = window.setInterval(update, 1000);
     };
     const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

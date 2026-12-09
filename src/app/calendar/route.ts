@@ -28,6 +28,7 @@ export function GET(request: Request) {
   if (!weddingDate) return new Response(null, { status: 404 });
   const language = readLanguage(new URL(request.url).searchParams.get("lang") ?? undefined);
   const summary = language === "en" ? "Omar & Reem's Wedding" : `${messages[language].wedding} ${weddingNames(language)}`;
+  const location = [venueName[language], country[language]].join(language === "ar" ? "، " : ", ");
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Omar and Reem//Invitation//EN", "CALSCALE:GREGORIAN",
     `X-WR-TIMEZONE:${weddingTimezone}`, "BEGIN:VEVENT",
@@ -35,7 +36,7 @@ export function GET(request: Request) {
     `DTSTAMP:${utc(new Date().toISOString())}`, `DTSTART:${utc(weddingDate)}`,
     ...(weddingEndDate ? [`DTEND:${utc(weddingEndDate)}`] : []),
     `SUMMARY:${escapeText(summary)}`,
-    `LOCATION:${escapeText(`${venueName[language]}, ${country[language]}`)}`,
+    `LOCATION:${escapeText(location)}`,
     `URL:${mapsUrl}`, "END:VEVENT", "END:VCALENDAR",
   ];
   return new Response(lines.map(foldLine).join("\r\n") + "\r\n", {

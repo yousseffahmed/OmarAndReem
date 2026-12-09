@@ -3,6 +3,7 @@ import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import type { NextRequest } from "next/server";
 import { invitationFirebase } from "@/lib/firebase/admin";
 import { privateJson, setPrivateCookie } from "./http";
+import { enrolledOwner } from "./owner-access";
 import { normalizePin } from "./pin";
 import { readSignedCookie, sessionKey, signCookie } from "./signed-cookie";
 
@@ -44,9 +45,11 @@ function viewerToken(request: NextRequest) {
 export async function viewerSession(request: NextRequest) {
   const token = viewerToken(request);
   if (!token) return null;
-  const doc = await viewerRef(token).get();
+  const [doc, owner] = await Promise.all([viewerRef(token).get(), enrolledOwner(request)]);
   const expiresAt = doc.get("expiresAt")?.toMillis();
-  return typeof expiresAt === "number" && expiresAt > Date.now() ? { expiresAt } : null;
+  return owner && doc.get("owner") === owner.id && typeof expiresAt === "number" && expiresAt > Date.now()
+    ? { expiresAt }
+    : null;
 }
 
 export async function unlockKeepsake(request: NextRequest, rawPin: unknown) {
@@ -54,6 +57,8 @@ export async function unlockKeepsake(request: NextRequest, rawPin: unknown) {
     return privateJson({ code: "invalid" }, 400);
   }
 
+  const owner = await enrolledOwner(request);
+  if (!owner) return privateJson({ code: "accessRequired" }, 403);
   const db = keepsakeDatabase();
   const ip = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() : null;
   const limits = db.collection("keepsakePinLimits");
@@ -82,9 +87,9 @@ export async function unlockKeepsake(request: NextRequest, rawPin: unknown) {
       return { code: "incorrect" as const };
     }
 
-    const expiresAt = now + sessionDuration;
+    const expiresAt = Math.min(now + sessionDuration, owner.expiresAt);
     if (previous) transaction.delete(previous);
-    transaction.create(session, { expiresAt: Timestamp.fromMillis(expiresAt) });
+    transaction.create(session, { owner: owner.id, expiresAt: Timestamp.fromMillis(expiresAt) });
     return { code: "unlocked" as const, expiresAt };
   });
 

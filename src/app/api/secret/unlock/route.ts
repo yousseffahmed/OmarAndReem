@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { privateFailure, privateJson, readBoundedJson, sameOrigin } from "@/lib/keepers/http";
+import { enrolledOwner } from "@/lib/keepers/owner-access";
 import { unlockKeepsake, viewerSession } from "@/lib/keepers/session";
 
 export const runtime = "nodejs";
@@ -8,7 +9,10 @@ export async function GET(request: NextRequest) {
   if (!sameOrigin(request)) return privateJson({ code: "forbidden" }, 403);
   try {
     const session = await viewerSession(request);
-    return session ? privateJson(session) : privateJson({ code: "locked" }, 401);
+    if (session) return privateJson(session);
+    return await enrolledOwner(request)
+      ? privateJson({ code: "locked" }, 401)
+      : privateJson({ code: "accessRequired" }, 403);
   } catch (error) {
     return privateFailure(error);
   }

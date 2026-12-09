@@ -8,7 +8,7 @@ import { keepsake } from "@/i18n/keepsake";
 import { normalizePin } from "@/lib/keepers/pin";
 import { Flowers, Rule } from "@/components/invitation/stationery";
 
-export type LockNotice = "incorrect" | "expired" | "unavailable" | null;
+export type LockNotice = "incorrect" | "expired" | "unavailable" | "accessRequired" | null;
 
 export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock, onBack, onRetryLock }: {
   checking: boolean;
@@ -68,7 +68,7 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pin.length !== 6 || busy || opening || blocked || checking || onRetryLock) return;
+    if (pin.length !== 6 || busy || opening || blocked || checking || notice === "accessRequired" || onRetryLock) return;
     const accepted = await onUnlock(pin);
     setPin("");
     setSelection(0);
@@ -79,6 +79,7 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
   const note = blocked
     ? copy.cooldown(new Intl.NumberFormat(language, { numberingSystem: language === "ar" ? "arab" : "latn" }).format(Math.ceil((cooldown - now) / 60000)))
     : notice === "incorrect" ? copy.incorrect
+      : notice === "accessRequired" ? copy.accessRequired
       : notice === "expired" ? copy.expired
         : notice === "unavailable" ? copy.unavailable : "";
 
@@ -127,7 +128,7 @@ export function LockScreen({ checking, opening, busy, notice, cooldown, onUnlock
           </label>
           <div className="keepsake-lock-feedback" id="keepsake-error" role="status">{note}</div>
           {onRetryLock ? <button type="button" className="keepsake-button" onClick={onRetryLock}>{copy.lock}</button>
-            : <button className="keepsake-button" type="submit" disabled={pin.length !== 6 || blocked || checking || busy || opening}>
+            : <button className="keepsake-button" type="submit" disabled={pin.length !== 6 || blocked || checking || busy || opening || notice === "accessRequired"}>
               <LockKeyhole aria-hidden="true" size={15} />
               {busy || opening || checking ? copy.checking : copy.unlock}
             </button>}
