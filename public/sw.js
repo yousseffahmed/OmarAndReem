@@ -1,4 +1,4 @@
-const CACHE = "omar-reem-v22";
+const CACHE = "omar-reem-v23";
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -32,11 +32,15 @@ self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
 });
 
+async function removeOldInvitationCaches() {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((key) => (key.startsWith("omar-reem-") || key.startsWith("reem-omar-")) && key !== CACHE)
+    .map((key) => caches.delete(key)));
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => (key.startsWith("omar-reem-") || key.startsWith("reem-omar-")) && key !== CACHE)
-      .map((key) => caches.delete(key)));
+    await removeOldInvitationCaches();
     await self.clients.claim();
   })());
 });
@@ -46,9 +50,11 @@ self.addEventListener("message", (event) => {
   const files = event.data.urls.filter(
     (url) => typeof url === "string" && url.startsWith(self.location.origin + "/_next/static/"),
   );
-  event.waitUntil(caches.open(CACHE).then(
-    (cache) => Promise.allSettled(files.map((url) => cache.add(url))),
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(files.map((url) => cache.add(url)));
+    await removeOldInvitationCaches();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -67,7 +73,7 @@ self.addEventListener("fetch", (event) => {
         }
         return page;
       } catch {
-        return (await caches.match(url.pathname).catch(() => undefined)) ?? Response.error();
+        return (await caches.match(url.pathname, { cacheName: CACHE }).catch(() => undefined)) ?? Response.error();
       }
     })());
     return;
