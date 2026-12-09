@@ -15,7 +15,7 @@ The public and private views share an invitation shell and audio element. The Ap
 
 Run `npm test`, `npm run lint`, `npm run build`, and `npm run typecheck`. The deployed API smoke tests use `INVITATION_URL=https://omar-reem-invitation.vercel.app node --test tests/smoke.mjs`. The smoke run is read-only. Use emulator records or explicitly tagged fixtures for any check that submits an RSVP or displays letters. See the project README for the owner and guest link workflows.
 
-`tests/browser-smoke.mjs` uses Playwright 1.65.2 and intercepts all RSVP requests. Set `INVITATION_URL`, install Playwright with Chromium and WebKit, and run `node --test --test-timeout=65000 tests/browser-smoke.mjs`. `PLAYWRIGHT_ENTRY` can point to an isolated Playwright installation. `CHROME_BIN` can select a locally installed Chrome binary.
+`tests/browser-smoke.mjs` uses Playwright 1.65.2 and intercepts all RSVP requests. Set `INVITATION_URL`, install Playwright with Chromium and WebKit, and run `node --test --test-timeout=110000 tests/browser-smoke.mjs`. `PLAYWRIGHT_ENTRY` can point to an isolated Playwright installation. `CHROME_BIN` can select a locally installed Chrome binary. Set `PLAYWRIGHT_FIREFOX=1` to include the desktop Firefox check when that engine is installed.
 
 ## Issues corrected
 
@@ -53,11 +53,11 @@ The review covered tracked files and history for credential filenames, the publi
 
 ## Quality and remaining coverage
 
-- Lint, TypeScript, production build and nine unit tests passed. Three read-only live API checks and two browser regression journeys passed. npm’s audit reported zero known vulnerabilities during the review.
-- Chromium and WebKit passed the chapter bounds matrix at 320 × 568, 375 × 667, 390 × 844, 393 × 852, 430 × 932, 768 × 1024, 1024 × 768, 1440 × 900 and 1920 × 1080 in both languages. At narrow widths, the attendance buttons and labels stayed within the layout. The review checked focus and reduced motion with browser automation.
+- Lint, TypeScript, production build and nine unit tests passed. Three read-only live API checks and three browser regression journeys passed. npm’s audit reported zero known vulnerabilities during the review.
+- Chromium and WebKit passed the chapter bounds matrix at 320 × 568, 375 × 667, 390 × 844, 393 × 852, 430 × 932, 768 × 1024, 1024 × 768, 1440 × 900 and 1920 × 1080 in both languages. At narrow widths, the attendance buttons and labels stayed within the layout. Desktop Firefox passed the envelope, navigation, fixed-clock countdown, language-switching and mocked RSVP journey. The review checked focus and reduced motion with browser automation.
 - One fresh production Chrome run measured 1.14 s LCP and zero unexpected layout shifts across the opened invitation and three slow swipes. The more aggressive gesture recording showed transient viewport-position shifts, with no long tasks and 16.8 ms p95 frame intervals. The synthetic keepsake run showed 16.7 ms p95 frame intervals over 691 samples and zero observed long tasks. These are laptop and browser-emulation measurements.
 - Production logs showed an SDK credentials-constructor deprecation warning. Authorized operations and real RSVP writes succeeded. The browser trace showed a canceled Firebase range request during normal audio playback, with no uncaught browser errors or HTTP errors in the public journey.
-- Physical iPhone and Android devices, native calendar and Maps handoffs, standalone installation, in-app browsers, Firefox, screen readers and hardware media controls were unavailable. The real Sheets outage was simulated at the app boundary. A lost reply after Sheets commits and a full Firestore outage were not independently injected in production.
+- Physical iPhone and Android devices, native calendar and Maps handoffs, standalone installation, in-app browsers, screen readers and hardware media controls were unavailable. A local app instance simulated a Sheets outage while production dependencies stayed online. A lost reply after Sheets commits and a full Firestore outage were not independently injected in production.
 
 ## Review media
 

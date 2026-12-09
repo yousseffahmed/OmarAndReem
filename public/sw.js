@@ -1,4 +1,5 @@
-const CACHE = "omar-reem-v23";
+const CACHE_VERSION = 24;
+const CACHE = `omar-reem-v${CACHE_VERSION}`;
 const ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -34,7 +35,10 @@ self.addEventListener("install", (event) => {
 
 async function removeOldInvitationCaches() {
   const keys = await caches.keys();
-  await Promise.all(keys.filter((key) => (key.startsWith("omar-reem-") || key.startsWith("reem-omar-")) && key !== CACHE)
+  await Promise.all(keys.filter((key) => {
+    const version = /^(?:omar-reem|reem-omar)-v(\d+)$/.exec(key);
+    return version && Number(version[1]) < CACHE_VERSION;
+  })
     .map((key) => caches.delete(key)));
 }
 
@@ -73,7 +77,8 @@ self.addEventListener("fetch", (event) => {
         }
         return page;
       } catch {
-        return (await caches.match(url.pathname, { cacheName: CACHE }).catch(() => undefined)) ?? Response.error();
+        const cached = await caches.open(CACHE).then((cache) => cache.match(url.pathname)).catch(() => undefined);
+        return cached ?? Response.error();
       }
     })());
     return;
